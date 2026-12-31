@@ -1,0 +1,13 @@
+launcher:
+  folders:
+    type: string_array
+    default_value: [""]
+    description: "More folders with setup files, next to those of the installed packages. An empty one does not count."
+    read_only: true
+  stop_timeout:
+    type: double
+    default_value: 20.0
+    description: "Time that a setup has to end before its programs are told again [s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]

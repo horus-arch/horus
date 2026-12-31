@@ -1,0 +1,150 @@
+safety_controller:
+  commands:
+    type: string_array
+    default_value: []
+    description: "What the controller commands, each as <name>/<interface>: a joint in position, velocity or
+      effort, or any other command of the device. A joint may have several. Each has its settings under its own name:
+      on_stop, and min and max, which a command that is not a joint needs [the unit of the command]."
+    read_only: true
+    validation:
+      not_empty<>: []
+      unique<>: []
+  reference_timeout:
+    type: double
+    default_value: 0.1
+    description: "The device stops when a running behavior sends nothing for this time [s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  supervisor_timeout:
+    type: double
+    default_value: 0.5
+    description: "The device stops when the supervisor sends nothing for this time while the device moves [s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  position_timeout:
+    type: double
+    default_value: 0.05
+    description: "The device stops when the position of a joint is not a number for this time while the device moves [s].
+      A driver may miss single cycles. 0: at once."
+    read_only: true
+    validation:
+      gt_eq<>: [0.0]
+  keep_tolerance:
+    type: double
+    default_value: 0.05
+    description: "When the device becomes idle, begins to move or stops, a position goes on from its last command. When
+      its joint is farther away than this, it goes on from where the joint is [rad, or m for a joint that slides]."
+    read_only: true
+    validation:
+      gt_eq<>: [0.0]
+  range_tolerance:
+    type: double
+    default_value: 0.05
+    description: "While the device moves, a joint may go this far out of its range, or farther out than it was
+      when the movement began; beyond it the device stops [rad, or m for a joint that slides]."
+    read_only: true
+    validation:
+      gt_eq<>: [0.0]
+  speed_tolerance:
+    type: double
+    default_value: 0.5
+    description: "While the device moves, a joint may move this much faster than the velocity limit of the
+      description, as a share of it, measured as the mean over 0.05 s; beyond it the device stops."
+    read_only: true
+    validation:
+      gt_eq<>: [0.0]
+  effort_tolerance:
+    type: double
+    default_value: 0.1
+    description: "While the device moves, the measured torque of a joint may be this much above the effort limit of the
+      description, as a share of it. Only for a joint whose description gives an effort state and a limit above zero."
+    read_only: true
+    validation:
+      gt_eq<>: [0.0]
+  effort_timeout:
+    type: double
+    default_value: 0.05
+    description: "The device stops when the measured torque of a joint is above that for this time [s]. 0: at once."
+    read_only: true
+    validation:
+      gt_eq<>: [0.0]
+  return_speed:
+    type: double
+    default_value: 0.1
+    description: "How fast a joint that is outside its range, or outside the range of the subject,
+      comes back into it, as a share of its velocity limit, whatever the behavior wants."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+      lt_eq<>: [1.0]
+  watched:
+    type: string_array
+    default_value: []
+    description: "No setting: the controller fills it. The position of every joint that it commands in velocity or
+      effort, as <joint>/position: nobody commands it, but it has a range of the subject too."
+    read_only: true
+  __map_watched:
+    subject_max:
+      type: double
+      default_value: .nan
+      description: "The farthest that the subject bends the joint [rad]. The calibration of the device writes it.
+        The device stops when the joint leaves its range. Not a number: no limit of the subject."
+    subject_min:
+      type: double
+      default_value: .nan
+      description: "The farthest that the subject bends the joint the other way [rad]. As subject_max."
+    range:
+      type: double_array
+      default_value: []
+      description: "No setting: the controller fills it. The least and the most of the position, from the
+        description [rad, or m for a joint that slides]; empty: it has none."
+  __map_commands:
+    on_stop:
+      type: string
+      description: "What the command does after a stop. keep: it keeps its value (a position: the pose of the
+        joint). A number of its range, written without quotes: it gets that number at once, and a position goes there
+        as fast as its joint may. It has no default."
+      read_only: true
+    on_idle:
+      type: string
+      default_value: ""
+      description: "What it does when nothing is wrong and no behavior gives it: before, between and after the
+        behaviors. As on_stop; empty: the same as on_stop."
+      read_only: true
+    rate:
+      type: double
+      default_value: .nan
+      description: "Fastest change while a behavior gives the command [its unit per second], so that a torque rises
+        with a ramp. A number of on_stop or on_idle comes at once. Not given: a position has the velocity limit of its
+        joint, which this can only make smaller, and any other command may jump."
+      read_only: true
+    min:
+      type: double
+      default_value: .nan
+      description: "Lowest value of the command [the unit of the command]. Not given: a joint in position,
+        velocity or effort has it from its limits, and any other command is refused. For a joint it can only
+        make the range smaller."
+      read_only: true
+    max:
+      type: double
+      default_value: .nan
+      description: "Highest value of the command [the unit of the command]. As min."
+      read_only: true
+    subject_max:
+      type: double
+      default_value: .nan
+      description: "The most that the subject takes [the unit of the command]. The calibration of the device
+        writes it for the subject, and the settings may not give it. It makes the range smaller, never larger.
+        Not a number: no limit of the subject."
+    subject_min:
+      type: double
+      default_value: .nan
+      description: "The least that the subject takes [the unit of the command], e.g. the most that a knee of the
+        subject bends the other way. As subject_max."
+    range:
+      type: double_array
+      default_value: []
+      description: "No setting: the controller fills it. The least and the most of the command, from the description
+        and min and max [the unit of the command]."

@@ -1,0 +1,17 @@
+# The broadcasters of HORUS on the exoskeleton (see horus_control). The demos of horus_bringup start them, with
+# hw:=loopback only: with MuJoCo it has neither interface.
+
+# Which fault the device has, on /diagnostics.
+/**/fault_broadcaster:
+  ros__parameters:
+    type: horus_control/FaultBroadcaster
+    interfaces: [device/fault]
+
+# The inertial sensor of the device on the chest of the person, as data of the person (human_msgs).
+/**/inertial_sensor_broadcaster:
+  ros__parameters:
+    type: horus_control/InertialSensorBroadcaster
+    update_rate: 100    # [Hz]
+    sensors: [chest_imu]
+    chest_imu:
+      segment: t8

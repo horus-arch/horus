@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+"""Start the node that gives the body of the selected subject."""
+
+from horus_human_description.human_model_node import main
+
+main()

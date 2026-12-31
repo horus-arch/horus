@@ -1,0 +1,45 @@
+waypoints:
+  commands:
+    type: string_array
+    default_value: []
+    description: "What it commands, as the safety controller names it: <name>/<interface>, such as
+      right_knee_sagittal/position. Each has either points or a value."
+    read_only: true
+    validation:
+      not_empty<>: []
+      unique<>: []
+  times:
+    type: double_array
+    default_value: []
+    description: "When to be at each point, from the start, increasing [s]."
+    read_only: true
+    validation:
+      not_empty<>: []
+  arrive_tolerance:
+    type: double
+    default_value: 0.0
+    description: "How far a joint may be from its last point when the behavior ends [rad]. It waits until every joint is
+      that near, and fails when one is not after arrive_timeout. 0: it ends with the time, wherever the joints are."
+    read_only: true
+    validation:
+      gt_eq<>: [0.0]
+  arrive_timeout:
+    type: double
+    default_value: 1.0
+    description: "How long it waits for the joints after the last point [s, of the time of the behavior: longer at a low
+      speed]."
+    read_only: true
+    validation:
+      gt_eq<>: [0.0]
+  __map_commands:
+    points:
+      type: double_array
+      default_value: []
+      description: "Its value at each time [its unit, e.g. rad]. A position starts where the joint is; any other command
+        has its first value until the first time."
+      read_only: true
+    value:
+      type: double
+      default_value: .nan
+      description: "In place of points: the same value at each time, such as a gain [its unit]."
+      read_only: true

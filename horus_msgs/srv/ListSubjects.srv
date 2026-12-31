@@ -1,0 +1,8 @@
+# The subjects that exist. The session knows those of the setup that runs, the launcher those of any setup, before
+# it is started.
+
+string setup                # of the launcher: whose subjects, one of SetupState.setups. The session does not read it
+---
+string[] subjects           # their names, sorted
+string selected             # the one that is selected, or was last; empty if none
+string message              # why they are not known, empty if they are

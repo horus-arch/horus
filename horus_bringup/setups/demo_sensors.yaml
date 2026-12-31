@@ -1,0 +1,15 @@
+title: Sensors only
+description: The simulated EMG, inertial sensors and insoles on a person, without a device. The protocol Record records them until it is stopped.
+base: demo    # everything of demo.yaml, except what follows
+
+devices: null
+
+protocols:
+  files: [$(find-pkg-share horus_bt)/trees/record.xml]
+  start: [Record]
+
+settings:
+  /human/imus:
+    sources: [/sensors/imus/inertial]    # there is no device with a sensor on the chest
+  /human/body_pose:
+    method: {parent_frame: world, position: null}    # the person stands in the middle, not next to a device

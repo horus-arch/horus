@@ -1,0 +1,7 @@
+# The settings of the simulated suit. A driver with one node can write them under /**: they fit whatever name the node
+# gets in a setup.
+
+/**:
+  ros__parameters:
+    joint_states: /devices/exo/joint_states    # the person moves as this robot
+    rate: 100.0                                 # messages per second

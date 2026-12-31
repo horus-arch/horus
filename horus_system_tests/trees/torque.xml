@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!--
+  The protocols that need the simulated exoskeleton in torque. The others are in demo.xml of horus_bringup.
+-->
+<root BTCPP_format="4">
+
+  <!-- One walk led by the device, then two in which it only helps, less each time. -->
+  <BehaviorTree ID="Assist">
+    <Sequence>
+      <ExecuteBehavior behavior="home"/>
+      <ExecuteBehavior behavior="walk" duration="8"/>
+      <ExecuteBehavior behavior="assist" inputs="level=0.8" duration="8"/>
+      <ExecuteBehavior behavior="assist" inputs="level=0.4" duration="8"/>
+      <ExecuteBehavior behavior="home"/>
+    </Sequence>
+  </BehaviorTree>
+
+</root>

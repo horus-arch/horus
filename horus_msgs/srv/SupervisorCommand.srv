@@ -1,0 +1,30 @@
+# Request of the operator to the supervisor. A request that the mode does not allow is refused and changes nothing.
+#
+# The emergency stop is not here: it is a topic, so that the safety controllers read it too.
+#
+# The numbers of the commands never change. A missing one is not used.
+
+uint8 COMMAND_START = 0     # STANDBY to RUN, with a protocol
+uint8 COMMAND_STOP = 1      # RUN or RECOVERY to STANDBY
+uint8 COMMAND_RESET = 3     # EMERGENCY_STOP to INIT, when there is no fault and nothing is missing but the operator
+uint8 COMMAND_SWITCH_OFF = 4  # the hardware of a device off, its link closed; not while a protocol runs
+uint8 COMMAND_SWITCH_ON = 5   # the hardware of a device that was switched off on again, with its controllers; not while
+                            # a protocol runs, nor after an emergency stop
+uint8 COMMAND_PROGRAM = 6   # STANDBY to RUN, without a protocol: a program, such as a Python script, moves the devices that
+                            # it names, with the behaviors of their generator servers. The same rules hold: it must send
+                            # its heartbeat, everybody can stop it, and it is recorded as a trial
+uint8 COMMAND_DONE = 7      # RUN to STANDBY: the program that runs is done. Only the one who started it says so
+uint8 COMMAND_ACTUATORS_ON = 8   # the actuators of a device on; not while a protocol runs, nor after an emergency stop
+uint8 COMMAND_ACTUATORS_OFF = 9  # the actuators of a device off, its link stays; not while a protocol runs
+
+uint8 command               # COMMAND_*
+string protocol             # for COMMAND_START: one of SupervisorState.protocols. For COMMAND_PROGRAM: its name, for the
+                            # trial
+string requester            # for COMMAND_START, _PROGRAM and _DONE: who asks, the name in its heartbeat. The protocol stops when that heartbeat
+                            # does. Empty: any heartbeat counts; a program must say who it is
+string[] devices            # for COMMAND_PROGRAM: the devices that it moves
+string device               # for COMMAND_SWITCH_OFF, _SWITCH_ON, _ACTUATORS_ON and _ACTUATORS_OFF: a device of the
+                            # setup, e.g. exo
+---
+bool success                # it was done
+string message              # why it was refused, empty if it was not

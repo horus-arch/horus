@@ -1,0 +1,49 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Floor
+      Enabled: true
+      Cell Size: 0.25
+      Plane Cell Count: 12
+      Offset: {X: 0, Y: 0, Z: -0.855}
+    - Class: rviz_default_plugins/RobotModel
+      Name: Exoskeleton
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /devices/exo/robot_description
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+        Depth: 1
+    - Class: rviz_default_plugins/RobotModel
+      Name: Body of the subject
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /human/robot_description
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+        Depth: 1
+  Global Options:
+    Background Color: 245; 246; 248
+    Fixed Frame: exo_pelvis
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 3.2
+      Focal Point: {X: 0, Y: 0, Z: -0.05}
+      Pitch: 0.2
+      Yaw: 5.4
+      Target Frame: <Fixed Frame>
+Window Geometry:
+  Width: 1000
+  Height: 800

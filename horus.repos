@@ -1,0 +1,7 @@
+# Source dependencies of HORUS that are not released as packages. The CI imports them with vcstool:
+#   vcs import --input horus.repos src
+repositories:
+  human_msgs:
+    type: git
+    url: https://github.com/horus-arch/human_msgs.git
+    version: main

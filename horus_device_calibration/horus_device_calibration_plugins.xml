@@ -1,0 +1,10 @@
+<library path="horus_device_calibrations">
+  <class name="horus_device_calibration/Zero" type="horus_device_calibration::Zero"
+         base_class_type="horus_calibration_core::ScalarCalibration">
+    <description>Zero of a value: what it reads while nothing acts on it is subtracted.</description>
+  </class>
+  <class name="horus_device_calibration/Range" type="horus_device_calibration::Range"
+         base_class_type="horus_calibration_core::ScalarCalibration">
+    <description>Range of a value that the subject reaches: the limits of the subject for the safety controller.</description>
+  </class>
+</library>

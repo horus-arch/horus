@@ -1,0 +1,18 @@
+# Run a calibration on a node that has calibrations, such as a sensing node.
+#
+# The node collects data for some time, calculates, and uses the result from then on. A calibration can also
+# take values that the operator typed, such as a threshold found by hand: then nothing is collected. When a
+# subject is selected, the result is saved for that subject. A goal with an unknown calibration or unit is
+# rejected, and so is a goal while another calibration runs.
+
+string calibration    # name, from the settings of the node
+string unit           # one sensor of the node, e.g. a muscle; empty for all of them
+float32 duration      # how long to collect [s]; 0 for the time in the settings
+float64[] values      # for a calibration whose values the operator types: one per field (see Calibration), for
+                      # one unit; nothing is collected. Empty for a calibration that collects
+---
+string message        # why it did not succeed, empty if it did
+string summary        # the result for people, e.g. "right_soleus: 0.42 mV"
+string[] files        # the files that were saved, relative to the data folder; empty without a subject
+---
+float32 progress      # 0 to 1, of the time to collect

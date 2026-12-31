@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!-- Protocols of the tests with two devices, next to those of the setup. -->
+<root BTCPP_format="4">
+  <BehaviorTree ID="KeepWalking"><ExecuteBehavior device="exo" behavior="walk"/></BehaviorTree>
+  <BehaviorTree ID="KeepCurling"><ExecuteBehavior device="arm" behavior="curl"/></BehaviorTree>
+  <BehaviorTree ID="Both">
+    <Parallel>
+      <ExecuteBehavior device="exo" behavior="walk" duration="3"/>
+      <ExecuteBehavior device="arm" behavior="curl" duration="3"/>
+    </Parallel>
+  </BehaviorTree>
+  <BehaviorTree ID="BothOn">
+    <Parallel>
+      <ExecuteBehavior device="exo" behavior="walk"/>
+      <ExecuteBehavior device="arm" behavior="curl"/>
+    </Parallel>
+  </BehaviorTree>
+  <BehaviorTree ID="LegsFail">
+    <Sequence>
+      <ExecuteBehavior device="exo" behavior="sit" duration="2"/>
+      <AtPose device="exo" pose="right_knee_sagittal=0.1"/>  <!-- it is not at home: it fails -->
+    </Sequence>
+  </BehaviorTree>
+</root>

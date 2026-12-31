@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<!--
+  The arm: an elbow orthosis with one joint and no hardware. It is a second device, to try a setup that
+  has more than one, and it has a command that is not a joint, a stimulation channel.
+
+  Axes: x forward, y left, z up (REP-103). Zero is the arm straight down. Positive is flexion: the hand goes
+  forward and up.
+
+  With `elbow:=false` it has no joint at all, only the stimulation channel: a device such as a stimulator alone.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="arm">
+
+  <xacro:arg name="elbow" default="true"/>
+
+  <material name="exo"><color rgba="0.16 0.34 0.60 1"/></material>
+
+  <!-- A part of the arm: a bar that hangs down from its frame. -->
+  <xacro:macro name="bar" params="name length">
+    <link name="arm_${name}">
+      <visual>
+        <origin xyz="0 0 ${-length / 2}"/>
+        <geometry><cylinder radius="0.025" length="${length}"/></geometry>
+        <material name="exo"/>
+      </visual>
+    </link>
+  </xacro:macro>
+
+  <xacro:bar name="upper" length="0.30"/>
+  <xacro:if value="$(arg elbow)">
+    <xacro:bar name="lower" length="0.26"/>
+
+    <joint name="right_elbow_sagittal" type="revolute">
+      <parent link="arm_upper"/>
+      <child link="arm_lower"/>
+      <origin xyz="0 0 -0.30"/>
+      <axis xyz="0 -1 0"/>
+      <limit lower="0.0" upper="2.3" velocity="3.0" effort="40"/>
+    </joint>
+  </xacro:if>
+
+  <!-- What ros2_control can command and read. `torque_bias` is what the simulated torque sensor reads too
+       much [Nm]: a raw value that is not zero without load, as a real sensor gives. -->
+  <ros2_control name="arm" type="system">
+    <hardware>
+      <plugin>horus_sim/LoopbackSystem</plugin>
+    </hardware>
+    <xacro:if value="$(arg elbow)">
+      <joint name="right_elbow_sagittal">
+        <param name="torque_bias">0.9</param>
+        <command_interface name="position"/>
+        <command_interface name="effort"/>
+        <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
+      </joint>
+    </xacro:if>
+    <!-- Commands that are not a joint: a stimulation channel on the muscle that bends the elbow, with the width
+         [s] and the current [A] of its pulses, as a stimulator takes them in every period. The driver does nothing
+         with them, and reports the values that it was given. -->
+    <gpio name="right_biceps_brachii">
+      <command_interface name="pulse_width"/>
+      <command_interface name="current"/>
+      <state_interface name="pulse_width"><param name="initial_value">0.0</param></state_interface>
+      <state_interface name="current"><param name="initial_value">0.0</param></state_interface>
+    </gpio>
+  </ros2_control>
+
+</robot>

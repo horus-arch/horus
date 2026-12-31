@@ -1,0 +1,9 @@
+segment_difference:
+  max_difference:
+    type: double
+    default_value: 0.1
+    description: "Longest time between the measurements of the two segments of a joint [s]. With more, their
+      difference is an angle that the joint never had, and the joint is not measured."
+    read_only: true
+    validation:
+      gt<>: [0.0]

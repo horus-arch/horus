@@ -1,0 +1,22 @@
+body_pose_node:
+  method:
+    type:
+      type: string
+      default_value: ""
+      description: "Plugin that says where the body is, e.g. horus_estimators/NoLevel. Its own settings are
+        method.*"
+      read_only: true
+      validation:
+        not_empty<>: []
+  description:
+    type: string
+    default_value: "robot_description"
+    description: "Topic with the model of the body (std_msgs/String, a robot description)."
+    read_only: true
+    validation:
+      not_empty<>: []
+  prefix:
+    type: string
+    default_value: "human_"
+    description: "What stands in front of the name of a segment in the name of its link."
+    read_only: true

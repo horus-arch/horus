@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>horus_lint_common</name>
+  <version>0.0.1</version>
+  <description>
+    The HORUS lint standard (the autoware_lint_common model): the ament linters and the
+    documentation check that every HORUS and device package runs in colcon test, plus the shared
+    clang-format / ruff config and pre-commit hooks.
+  </description>
+  <maintainer email="diogo.roseira.sil@gmail.com">DRSCODEX</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake_core</buildtool_depend>
+  <buildtool_depend>ament_cmake_export_dependencies</buildtool_depend>
+  <buildtool_export_depend>ament_cmake_core</buildtool_export_depend>
+
+  <!-- The ament linters and the documentation check. Format, style and cppcheck run in pre-commit. -->
+  <exec_depend>ament_cmake_lint_cmake</exec_depend>
+  <exec_depend>ament_cmake_xmllint</exec_depend>
+  <exec_depend>ament_cmake_test</exec_depend>
+  <exec_depend>doxygen</exec_depend>
+
+  <test_depend>ament_cmake_pytest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

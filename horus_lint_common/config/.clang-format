@@ -1,0 +1,37 @@
+# HORUS C++ format, shared by core and every device repo (horus_lint_common/config/.clang-format).
+# The file of ament_clang_format, with the includes sorted, and with ReflowComments off so the aligned
+# tables in file headers stay as written.
+# Modified from https://github.com/ament/ament_lint/blob/master/ament_clang_format/ament_clang_format/configuration/.clang-format
+Language: Cpp
+BasedOnStyle: Google
+
+AccessModifierOffset: -2
+AlignAfterOpenBracket: AlwaysBreak
+AllowShortFunctionsOnASingleLine: InlineOnly
+BraceWrapping:
+  AfterClass: true
+  AfterEnum: true
+  AfterFunction: true
+  AfterNamespace: true
+  AfterStruct: true
+BreakBeforeBraces: Custom
+ColumnLimit: 100
+ConstructorInitializerIndentWidth: 0
+ContinuationIndentWidth: 2
+DerivePointerAlignment: false
+PointerAlignment: Middle
+ReflowComments: false
+# The header of the file itself comes first, then C, C++, and everything else: the order of ROS 2 and cpplint.
+IncludeBlocks: Regroup
+IncludeCategories:
+  # C system headers
+  - Regex: '<.*\.h>'
+    Priority: 1
+    CaseSensitive: true
+  # C++ system headers
+  - Regex: '<[a-z_]*>'
+    Priority: 2
+    CaseSensitive: true
+  # Every other header, of other packages and our own
+  - Regex: '.*'
+    Priority: 3

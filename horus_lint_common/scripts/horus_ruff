@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# pre-commit hook: lint (with fixes) and format Python with the HORUS config. Needs ruff on PATH.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ruff check --fix --config "${here}/config/ruff.toml" "$@" || exit 1
+exec ruff format --config "${here}/config/ruff.toml" "$@"

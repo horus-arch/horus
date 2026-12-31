@@ -1,0 +1,122 @@
+generator_server:
+  behaviors:
+    type: string_array
+    default_value: []
+    description: "Names of the behaviors. Their settings are <name>.*"
+    read_only: true
+    validation:
+      unique<>: []
+  controllers:
+    type: string_array
+    default_value: []
+    description: "The controllers above the safety controller that bring the joints to a position, such as a PID
+      above a joint in torque. A behavior that names none uses them, and so does a trajectory of another program.
+      Empty: the safety controller takes the positions itself."
+    read_only: true
+    validation:
+      unique<>: []
+  output:
+    type: string
+    default_value: ""
+    description: "The one of `controllers` that takes the positions, as `<behavior>.output`."
+    read_only: true
+  __map_behaviors:
+    generator:
+      type: string
+      default_value: ""
+      description: "Plugin that makes the movement, e.g. horus_generators/Waypoints."
+      read_only: true
+    controllers:
+      type: string_array
+      default_value: []
+      description: "Controllers above the safety controller that it needs, in place of `controllers`. They are
+        active while it runs, and after it as long as they keep the pose where it ended."
+      read_only: true
+      validation:
+        unique<>: []
+    output:
+      type: string
+      default_value: ""
+      description: "One of its controllers, at the top of a cascade, that takes its values instead of the safety
+        controller: as control_msgs/MultiDOFCommand on <output>/reference, as the stock pid_controller does, in
+        the order of that controller. Values that it does not take still go to the safety controller, which hears
+        the behavior anyway. Empty: every value goes to the safety controller, or, when the behavior names no
+        controllers, the `output` of the device counts. safety_controller: every value goes there, whatever the
+        device has."
+      read_only: true
+  rate:
+    type: double
+    default_value: 100.0
+    description: "How often the joints get a new command [Hz]. It must be well above 1 / reference_timeout of
+      the safety controller."
+    read_only: true
+    validation:
+      bounds<>: [20.0, 1000.0]
+  speed_scale:
+    type: double
+    default_value: 1.0
+    description: "Speed of every movement, also while it runs: 0.5 is half as fast, 0 waits. At most max_speed_scale."
+    validation:
+      gt_eq<>: [0.0]
+  position_timeout:
+    type: double
+    default_value: 0.05
+    description: "A joint whose position is not a number counts as where it was for this time [s]: a driver could not read
+      it in that cycle. After it nothing starts from there, or goes on. The safety controller has the same setting."
+    read_only: true
+    validation:
+      gt_eq<>: [0.0]
+  joint_states_timeout:
+    type: double
+    default_value: 0.2
+    description: "A movement ends when the device sends no joint_states for this time [s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  device_timeout:
+    type: double
+    default_value: 0.5
+    description: "The device has failed when its joint_states or its safety controller are silent for this time, and a
+      movement ends when the safety controller does not let it through for so long [s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  controller_timeout:
+    type: double
+    default_value: 3.0
+    description: "Longest time for the controllers of the device to be switched [s]."
+    read_only: true
+    validation:
+      bounds<>: [1.0, 60.0]
+  max_speed_scale:
+    type: double
+    default_value: 2.0
+    description: "The highest `speed` that a goal may ask, and the highest `speed_scale`. More is refused. 1 is the speed
+      of the settings, which a behavior always may have."
+    read_only: true
+    validation:
+      gt_eq<>: [1.0]
+  start_controllers:
+    type: string_array
+    default_value: [safety_controller]
+    description: "The controllers that are active when the actuators are on and no behavior runs, in the order in which
+      they start: those of `start` in the setup. When the actuators go on, or after a failure, the server activates the
+      ones that are not. A controller that only measures is activated anyway, also without power."
+    read_only: true
+    validation:
+      not_empty<>: []
+      unique<>: []
+  power_at_start:
+    type: bool
+    default_value: false
+    description: "Whether the actuators are on when the device is switched on. false: it is connected without power,
+      until somebody asks for the actuators. The server itself switches nothing when it starts."
+    read_only: true
+  off_after_stop:
+    type: double
+    default_value: -1.0
+    description: "The actuators go off by themselves when the safety controller has stopped the device for this time
+      [s]. Negative: never. A joint that needs power to carry a weight falls then."
+    read_only: true
+    validation:
+      gt_eq<>: [-1.0]

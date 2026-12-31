@@ -1,0 +1,15 @@
+# The inertial sensors on the legs of the person in mujoco/person.xml, as data of the person (human_msgs), in place of
+# those of horus_broadcasters.yaml.
+/**/inertial_sensor_broadcaster:
+  ros__parameters:
+    type: horus_control/InertialSensorBroadcaster
+    update_rate: 100    # [Hz]
+    sensors: [imus_pelvis, imus_right_upper_leg, imus_right_lower_leg, imus_right_foot,
+              imus_left_upper_leg, imus_left_lower_leg, imus_left_foot]
+    imus_pelvis: {segment: pelvis}
+    imus_right_upper_leg: {segment: right_upper_leg}
+    imus_right_lower_leg: {segment: right_lower_leg}
+    imus_right_foot: {segment: right_foot}
+    imus_left_upper_leg: {segment: left_upper_leg}
+    imus_left_lower_leg: {segment: left_lower_leg}
+    imus_left_foot: {segment: left_foot}

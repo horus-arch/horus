@@ -1,0 +1,10 @@
+<library path="horus_estimators_methods">
+  <class name="horus_estimators/SegmentDifference" type="horus_estimators::SegmentDifference"
+         base_class_type="horus_estimators::JointAnglesMethod">
+    <description>Joint angles as the difference between the orientations of two neighbouring segments.</description>
+  </class>
+  <class name="horus_estimators/NoLevel" type="horus_estimators::NoLevel"
+         base_class_type="horus_estimators::BodyPoseMethod">
+    <description>The body stays where it is put: the pelvis is fixed in another frame, at standing height.</description>
+  </class>
+</library>

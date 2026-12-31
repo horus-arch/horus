@@ -1,0 +1,13 @@
+# Run a behavior, such as home or walk, on the generator server of a device.
+#
+# A new goal replaces the behavior that runs. A behavior that repeats, like walk, runs until it is cancelled. A goal
+# with an unknown name is rejected.
+
+string behavior     # name, from the settings of the generator server
+float64 speed       # how fast, as a share of its own speed: 0.5 is half. 0: its own speed
+string[] inputs     # values that it starts with, by the names of its inputs, such as an assistance level; see BehaviorInputs
+float64[] values    # one per input, in its unit
+---
+string message      # why it did not succeed, empty if it did
+---
+float32 progress    # 0 to 1, of the movement or of the cycle

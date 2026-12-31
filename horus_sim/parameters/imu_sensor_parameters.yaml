@@ -1,0 +1,51 @@
+imu_sensor:
+  segments:
+    type: string_array
+    default_value: [pelvis, right_upper_leg, right_lower_leg, right_foot, left_upper_leg, left_lower_leg, left_foot]
+    description: "The body segment of each sensor. An empty name is a sensor that is not on the body."
+    read_only: true
+    validation:
+      not_empty<>: []
+  slipped:
+    type: double
+    default_value: 0.1
+    description: "Each sensor sits at its usual place, but its strap slipped this far to the side [rad]: the
+      calibration sees it from gravity."
+    read_only: true
+  heading:
+    type: double
+    default_value: 0.5
+    description: "Each sensor gives its orientation in a frame of its own, turned about the vertical by this angle
+      times its number [rad], as sensors without magnetometer do."
+    read_only: true
+  gyro_offset:
+    type: double
+    default_value: 0.02
+    description: "What every gyroscope reads too much about each of its axes [rad/s], until `~/calibrate` measured it."
+    read_only: true
+  calibration_duration:
+    type: double
+    default_value: 3.0
+    description: "How long `~/calibrate` measures, with all sensors still [s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  joint_states:
+    type: string
+    default_value: "/devices/exo/joint_states"
+    description: "Topic with the joints of the robot, which the segments follow."
+    read_only: true
+    validation:
+      not_empty<>: []
+  rate:
+    type: double
+    default_value: 100.0
+    description: "Messages per second [Hz]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  present:
+    type: bool
+    default_value: true
+    description: "False: the sensor is not there. The node cannot be configured, and an active one loses its
+      sensor. To try both."

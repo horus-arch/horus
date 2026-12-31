@@ -1,0 +1,54 @@
+emg_sensor:
+  muscles:
+    type: string_array
+    default_value: [right_rectus_femoris, right_biceps_femoris]
+    description: "Names of the channels. right_ or left_ at the start gives the side of the muscle."
+    read_only: true
+    validation:
+      not_empty<>: []
+      unique<>: []
+  contraction:
+    type: double
+    default_value: 0.2
+    description: "How strongly the person contracts, 0 to 1. It can be changed while the node runs."
+    validation:
+      bounds<>: [0.0, 1.0]
+  amplitude:
+    type: double
+    default_value: 0.001
+    description: "Amplitude of the signal at full contraction [V]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  frequency:
+    type: double
+    default_value: 80.0
+    description: "Frequency of the signal [Hz]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  sample_rate:
+    type: double
+    default_value: 1000.0
+    description: "Samples per second [Hz]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  rate:
+    type: double
+    default_value: 50.0
+    description: "Messages per second [Hz]. Each one holds the samples since the last."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  connect_time:
+    type: double
+    default_value: 0.0
+    description: "How long it takes to connect [s]. To try what a sensor that connects slowly does."
+    validation:
+      gt_eq<>: [0.0]
+  present:
+    type: bool
+    default_value: true
+    description: "False: the sensor is not there. The node cannot be configured, and an active one loses its
+      sensor. To try both."

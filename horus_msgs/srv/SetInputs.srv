@@ -1,0 +1,11 @@
+# Set inputs of the behavior that runs on a device, on its generator server. See BehaviorInputs.
+#
+# All are set, or none. A value outside the range of the safety controller is not reached: the safety controller
+# keeps it inside.
+
+string[] inputs      # names, as BehaviorInputs gives them
+float64[] values     # one per input, in its unit
+float64 duration     # time to go from where each input is to its value [s]; 0: as fast as the behavior allows
+---
+bool success         # it was done
+string message       # why they were refused, empty if they were not

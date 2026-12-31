@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>horus_system_tests</name>
+  <version>0.0.1</version>
+  <description>The tests of the whole system: a setup runs as a user starts it, and the test is its operator.</description>
+  <maintainer email="diogo.roseira.sil@gmail.com">DRSCODEX</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>horus_common</buildtool_depend>
+
+  <exec_depend>horus_bringup</exec_depend>
+  <exec_depend>horus_calibration_core</exec_depend>
+  <exec_depend>horus_sim</exec_depend>
+  <exec_depend>pid_controller</exec_depend>
+
+  <test_depend>action_msgs</test_depend>
+  <test_depend>ament_cmake_ros</test_depend>
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>control_msgs</test_depend>
+  <test_depend>controller_manager_msgs</test_depend>
+  <test_depend>demo_nodes_cpp</test_depend>
+  <test_depend>diagnostic_msgs</test_depend>
+  <test_depend>horus_commander</test_depend>
+  <test_depend>horus_launcher</test_depend>
+  <test_depend>horus_lint_common</test_depend>
+  <test_depend>horus_msgs</test_depend>
+  <test_depend>horus_setup_assistant</test_depend>
+  <test_depend>horus_web</test_depend>
+  <test_depend>human_msgs</test_depend>
+  <test_depend>launch</test_depend>
+  <test_depend>launch_ros</test_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <test_depend>launch_testing_ros</test_depend>
+  <test_depend>lifecycle_msgs</test_depend>
+  <test_depend>python3-yaml</test_depend>
+  <test_depend>rcl_interfaces</test_depend>
+  <test_depend>rosbag2_py</test_depend>
+  <test_depend>rosbag2_storage_mcap</test_depend>
+  <test_depend>sensor_msgs</test_depend>
+  <test_depend>std_msgs</test_depend>
+  <test_depend>std_srvs</test_depend>
+  <test_depend>trajectory_msgs</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

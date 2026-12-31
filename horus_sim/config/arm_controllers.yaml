@@ -1,0 +1,31 @@
+/**/controller_manager:
+  ros__parameters:
+    update_rate: 500               # [Hz]
+    # Off, as for the simulated exoskeleton: the safety controller applies the limits instead.
+    enforce_command_limits: false
+
+    # Without a real-time kernel the period of the control loop varies, and the stock thresholds (5 Hz for a
+    # warning, 10 Hz for an error) report that all the time. Nothing real moves here, so it is wide: a mean rate
+    # that is 5 % off is a warning and 10 % an error, and a spread of 50 % a warning. A real device sets its own.
+    diagnostics:
+      threshold:
+        controller_manager:
+          periodicity:
+            mean_error: {warn: 25.0, error: 50.0}             # [Hz]
+            standard_deviation: {warn: 250.0, error: 500.0}   # [Hz]
+        controllers:
+          periodicity:
+            mean_error: {warn: 25.0, error: 50.0}             # [Hz]
+            standard_deviation: {warn: 250.0, error: 500.0}   # [Hz]
+          execution_time:    # how long one controller takes: the spread, which is 100 and 200 by default
+            standard_deviation: {warn: 1000.0, error: 2000.0}   # [us]
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    position_controller:
+      type: forward_command_controller/ForwardCommandController
+
+/**/position_controller:
+  ros__parameters:
+    interface_name: position
+    joints: [right_elbow_sagittal]

@@ -1,0 +1,38 @@
+emg_node:
+  source:
+    type: string
+    default_value: ""
+    description: "Topic with the raw data of the sensor (human_msgs/EmgArray)."
+    read_only: true
+    validation:
+      not_empty<>: []
+  envelope_window:
+    type: double
+    default_value: 0.1
+    description: "Length of the window of the envelope [s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  high_pass:
+    type: double
+    default_value: 20.0
+    description: "What is slower than this is removed: the offset, and the movement of the electrode and its cable
+      [Hz]. 0 removes nothing."
+    read_only: true
+    validation:
+      gt_eq<>: [0.0]
+  mains:
+    type: double
+    default_value: 0.0
+    description: "Frequency of the mains, 50 or 60, which is removed [Hz]. 0 removes nothing: with it a part of what
+      the muscle gives goes too."
+    read_only: true
+    validation:
+      gt_eq<>: [0.0]
+  source_timeout:
+    type: double
+    default_value: 1.0
+    description: "The sensor, or one electrode of it, is silent after this time without data: an error on /diagnostics [s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]

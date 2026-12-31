@@ -1,0 +1,18 @@
+<library path="horus_generators">
+  <class name="horus_generators/Waypoints" type="horus_generators::Waypoints"
+    base_class_type="horus_generator_core::Generator">
+    <description>Goes smoothly from where the joints are through one or more points, and ends. It can check that they arrived.</description>
+  </class>
+  <class name="horus_generators/Guide" type="horus_generators::Guide"
+    base_class_type="horus_generator_core::Generator">
+    <description>Pulls the joints softly along a cycle with a torque, without end or for a number of cycles.</description>
+  </class>
+  <class name="horus_generators/Manual" type="horus_generators::Manual"
+    base_class_type="horus_generator_core::Generator">
+    <description>Keeps commands where the operator sets them while it runs, until it is ended.</description>
+  </class>
+  <class name="horus_generators/Pattern" type="horus_generators::Pattern"
+    base_class_type="horus_generator_core::Generator">
+    <description>Repeats a cycle, such as a gait, without end or for a number of cycles.</description>
+  </class>
+</library>

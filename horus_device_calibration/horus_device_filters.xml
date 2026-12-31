@@ -1,0 +1,8 @@
+<class_libraries>
+  <library path="horus_device_filters">
+    <class name="horus_device_calibration/Offset" type="horus_device_calibration::Offset"
+           base_class_type="filters::FilterBase&lt;double&gt;">
+      <description>Subtracts an offset that can be set while it runs: the zero of a calibrated value.</description>
+    </class>
+  </library>
+</class_libraries>

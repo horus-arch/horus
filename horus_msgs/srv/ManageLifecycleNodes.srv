@@ -1,0 +1,15 @@
+# Request to the lifecycle manager, for all the nodes that it manages or for one of them.
+#
+# A node that fails does not stop the others: the rest is done, and the answer names what failed.
+
+uint8 STARTUP = 0           # bring up, in order, every node that is not active; the others are left as they are
+uint8 PAUSE = 1             # deactivate, in reverse order: the nodes stop working and stay connected
+uint8 RESUME = 2            # the same as STARTUP
+uint8 RESET = 3             # deactivate and clean up, in reverse order: the nodes disconnect
+uint8 SHUTDOWN = 4          # reset, and shut the nodes down: they cannot be started again
+
+uint8 command               # one of the above
+string node                 # full name of one managed node, e.g. /human/emg; empty for all of them
+---
+bool success                # every node that was asked for is in the state that was asked for
+string message              # which nodes are not, and why; empty if all are

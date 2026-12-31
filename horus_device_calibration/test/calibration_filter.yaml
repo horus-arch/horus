@@ -1,0 +1,58 @@
+# A controller that corrects, inside the control loop, the torque of every joint of the exoskeleton and of its
+# thigh sensor, and a broadcaster that publishes what it gives. For the test of the calibration node with a
+# controller, and as an example for a device.
+/**/calibration_filter:
+  ros__parameters:
+    type: chained_filter_controller/ChainedFilter
+    input_interfaces:
+      - right_hip_sagittal/effort
+      - right_knee_sagittal/effort
+      - right_ankle_sagittal/effort
+      - left_hip_sagittal/effort
+      - left_knee_sagittal/effort
+      - left_ankle_sagittal/effort
+      - right_thigh_interaction/torque
+    output_interfaces:    # other controllers ask for calibration_filter/<name>/<interface>
+      - right_hip_sagittal/effort
+      - right_knee_sagittal/effort
+      - right_ankle_sagittal/effort
+      - left_hip_sagittal/effort
+      - left_knee_sagittal/effort
+      - left_ankle_sagittal/effort
+      - right_thigh_interaction/torque
+    right_hip_sagittal/effort:
+      filter_chain:
+        filter1: {name: right_hip_sagittal, type: horus_device_calibration/Offset, params: {offset: 0.0}}
+    right_knee_sagittal/effort:
+      filter_chain:
+        filter1: {name: right_knee_sagittal, type: horus_device_calibration/Offset, params: {offset: 0.0}}
+    right_ankle_sagittal/effort:
+      filter_chain:
+        filter1: {name: right_ankle_sagittal, type: horus_device_calibration/Offset, params: {offset: 0.0}}
+    left_hip_sagittal/effort:
+      filter_chain:
+        filter1: {name: left_hip_sagittal, type: horus_device_calibration/Offset, params: {offset: 0.0}}
+    left_knee_sagittal/effort:
+      filter_chain:
+        filter1: {name: left_knee_sagittal, type: horus_device_calibration/Offset, params: {offset: 0.0}}
+    left_ankle_sagittal/effort:
+      filter_chain:
+        filter1: {name: left_ankle_sagittal, type: horus_device_calibration/Offset, params: {offset: 0.0}}
+    right_thigh_interaction/torque:
+      filter_chain:
+        filter1: {name: right_thigh_interaction, type: horus_device_calibration/Offset, params: {offset: 0.0}}
+
+# A controller with one value: the settings of its chain have no name of a value in front.
+/**/single_filter:
+  ros__parameters:
+    type: chained_filter_controller/ChainedFilter
+    input_interfaces: [right_thigh_interaction/torque]
+    output_interfaces: [right_thigh_interaction/torque]
+    filter_chain:
+      filter1: {name: right_thigh_interaction, type: horus_device_calibration/Offset, params: {offset: 0.0}}
+
+# With no list of its own it publishes every value that exists when it starts, so it starts after the filters.
+/**/calibration_broadcaster:
+  ros__parameters:
+    type: joint_state_broadcaster/JointStateBroadcaster
+    use_local_topics: true

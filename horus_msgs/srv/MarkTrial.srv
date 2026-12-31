@@ -1,0 +1,9 @@
+# Mark this moment of the trial that is recorded, or write the text of a mark.
+
+uint32 number                # 0: a new mark, at the moment at which the request arrives. Else the mark whose text is
+                             # replaced: of the trial that is recorded, or of the last one
+string text                  # may be empty: the moment counts, and the text can come later
+---
+bool success                 # it was done
+string message               # why it was refused, empty if it was not
+horus_msgs/Mark mark         # the mark as it is now

@@ -1,0 +1,19 @@
+inertial_sensor_broadcaster:
+  sensors:
+    type: string_array
+    default_value: []
+    description: "The inertial sensors of the device that are strapped on the person, by their names in the
+      description of the device. Each gives the state interfaces of the stock IMU broadcaster: orientation.x/y/z/w,
+      angular_velocity.x/y/z and linear_acceleration.x/y/z. Its name is also the frame of its data."
+    read_only: true
+    validation:
+      not_empty<>: []
+      unique<>: []
+  __map_sensors:
+    segment:
+      type: string
+      default_value: ""
+      description: "The body segment that the sensor is strapped on, e.g. right_lower_leg."
+      read_only: true
+      validation:
+        not_empty<>: []

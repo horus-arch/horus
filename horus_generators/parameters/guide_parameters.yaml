@@ -1,0 +1,77 @@
+guide:
+  joints:
+    type: string_array
+    default_value: []
+    description: "Joints that it guides, by name. Each follows a curve, and is pulled towards it."
+    read_only: true
+    validation:
+      not_empty<>: []
+      unique<>: []
+  level:
+    type: double
+    default_value: 1.0
+    description: "How much of the torque it gives when it starts, 0 to 1. It is an input: it can be given with the
+      behavior, and set while it runs."
+    read_only: true
+    validation:
+      bounds<>: [0.0, 1.0]
+  period:
+    type: double
+    default_value: 2.0
+    description: "Duration of one cycle [s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  start_duration:
+    type: double
+    default_value: 2.0
+    description: "Time to go from where the joints are into the cycle, which already runs [s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  curves:
+    type: string_array
+    default_value: []
+    description: "Names of the curves."
+    read_only: true
+    validation:
+      not_empty<>: []
+      unique<>: []
+  __map_curves:
+    values:
+      type: double_array
+      default_value: []
+      description: "Values at equal distances over one cycle, without repeating the first one at the end [rad]."
+      read_only: true
+  __map_joints:
+    curve:
+      type: string
+      default_value: ""
+      description: "Name of the curve that the joint follows."
+      read_only: true
+    phase:
+      type: double
+      default_value: 0.0
+      description: "Part of the cycle by which the joint is ahead: 0.5 for the other leg."
+      read_only: true
+      validation:
+        bounds<>: [0.0, 1.0]
+    scale:
+      type: double
+      default_value: 1.0
+      description: "Multiplies the curve."
+      read_only: true
+    stiffness:
+      type: double
+      default_value: 0.0
+      description: "Torque for each radian between the joint and its cycle [Nm/rad]."
+      read_only: true
+      validation:
+        gt<>: [0.0]
+    damping:
+      type: double
+      default_value: 0.0
+      description: "Torque against the movement of the joint [Nm s/rad]."
+      read_only: true
+      validation:
+        gt_eq<>: [0.0]

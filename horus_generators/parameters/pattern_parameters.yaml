@@ -1,0 +1,62 @@
+pattern:
+  commands:
+    type: string_array
+    default_value: []
+    description: "What it commands, as the safety controller names it: <name>/<interface>, such as
+      right_knee_sagittal/position. Each has either a curve or a value."
+    read_only: true
+    validation:
+      not_empty<>: []
+      unique<>: []
+  period:
+    type: double
+    default_value: 2.0
+    description: "Duration of one cycle [s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  start_duration:
+    type: double
+    default_value: 2.0
+    description: "Time to go from where the joints are into the cycle, which already runs [s]. Only for positions: any
+      other command follows its curve from the first moment."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  curves:
+    type: string_array
+    default_value: []
+    description: "Names of the curves."
+    read_only: true
+    validation:
+      unique<>: []
+  __map_curves:
+    values:
+      type: double_array
+      default_value: []
+      description: "Values at equal distances over one cycle, without repeating the first one at the end [the unit of
+        the commands that follow it, e.g. rad]."
+      read_only: true
+  __map_commands:
+    curve:
+      type: string
+      default_value: ""
+      description: "Name of the curve that the command follows."
+      read_only: true
+    phase:
+      type: double
+      default_value: 0.0
+      description: "Part of the cycle by which it is ahead on its curve: 0.5 for the other leg."
+      read_only: true
+      validation:
+        bounds<>: [0.0, 1.0]
+    scale:
+      type: double
+      default_value: 1.0
+      description: "Multiplies the curve."
+      read_only: true
+    value:
+      type: double
+      default_value: .nan
+      description: "In place of a curve: the one value that the command keeps, such as a gain [its unit]."
+      read_only: true

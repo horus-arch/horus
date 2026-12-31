@@ -1,0 +1,11 @@
+# Use a saved result of a calibration again, in place of the one in use.
+#
+# It stays in use, also after the node or the subject was selected again, until a new calibration of that unit
+# is made. Refused while a calibration runs, and for a file that is not one of the unit.
+
+string calibration          # name, from the settings of the node; empty when the node has only one
+string unit                 # one unit of the node
+string file                 # one of the files of ListCalibrations
+---
+bool success                # it was done
+string message              # why it was refused, empty if it was not

@@ -1,0 +1,144 @@
+# Everything about one setup: what runs, and with which settings. Copy it to make a setup of your own, or write
+# `base: demo` in a new file and only what differs, as demo_sim.yaml does. See horus_bringup.
+title: Simulated exoskeleton
+description: The simulated device without physics, with simulated EMG, inertial sensors and insoles on the person who wears it.
+
+devices:
+  exo:    # /devices/exo
+    package: horus_sim    # the files below are in this package
+    description: urdf/exo.urdf.xacro
+    arguments: {hw: loopback}         # of the description
+    controllers: [config/controllers.yaml, config/safety_controller.yaml, config/horus_broadcasters.yaml]
+    start:                        # controllers, in this order
+      - joint_state_broadcaster
+      - safety_controller
+      - imu_broadcaster                # its inertial sensor in the pelvis,
+      - inertial_sensor_broadcaster    # the one that it straps on the person,
+      - fault_broadcaster              # and which fault it has
+    behaviors: [config/behaviors.yaml]
+    power_at_start: true          # without this line the operator switches the actuators on
+    off_after_stop: never         # or a time [s]: so long after a stop the actuators go off
+    # What the device measures. Its driver gives raw values, and every value has a name, <name>/<interface>. A
+    # calibration handles one interface, of the names that it lists or of every name that has it. A new sensor of
+    # a device needs no code: its name here, and its line in the description of the device.
+    calibration:
+      torque_zero:                    # the torque sensor of each joint: one button per joint
+        type: horus_device_calibration/Zero    # the mean of what a value reads without load is subtracted
+        interface: effort             # of every joint
+        duration: 2.0                 # how long it collects [s]
+        hint: The joints at rest, with no load on them.    # shown next to the button
+      interaction_zero:               # a sensor that is tied to no joint
+        type: horus_device_calibration/Zero
+        interface: torque
+        names: [right_thigh_interaction]
+        duration: 2.0
+        hint: Nothing pushes on the sensor.
+      load_zero:                      # a load cell, which gives a force [N]
+        type: horus_device_calibration/Zero
+        interface: force.z
+        names: [right_shank_load_cell]
+        duration: 2.0
+        hint: Nothing pushes on the cuff of the shank.
+      knee_range:                     # how far the knees of the subject bend: the protocol KneeRange collects it
+        type: horus_device_calibration/Range
+        interface: position
+        names: [right_knee_sagittal, left_knee_sagittal]
+        until_done: true              # until the operator presses Done
+        limit_min: lowest             # the safety controller keeps each knee within what the subject reached
+        limit_max: highest
+        hint: Move each knee through all that the subject takes, then press Done.
+
+# What the person wears. The simulated sensors are one program with three nodes, /sensors/emg and so on. A driver
+# with one node needs no `nodes`: it has the name of its line. The settings of a driver are in its own file, `config`,
+# in its package: HORUS reads only the messages of a driver, and gives it no setting.
+sensors:
+  person:
+    package: horus_sim
+    executable: person
+    nodes: [emg, imus, insoles]
+    config: config/sensors.yaml
+    buttons:    # services of the driver that the operator can call. The name is any text; `confirm: true` asks first
+      Calibrate gyroscopes:
+        service: /sensors/imus/calibrate    # of a driver with one node: ~/calibrate
+        hint: Every sensor still for 3 s, on the body or on a table.
+
+# The nodes about the person, under /human. Leave one out when a driver already gives its result, as the insoles do.
+human:
+  - model           # the body, scaled to the subject
+  - emg             # the activation of each muscle
+  - imus            # the inertial sensors, given for their body segments
+  - joint_angles    # from those segments
+  - body_pose       # where the body is
+
+protocols:
+  files: [trees/demo.xml]
+  start:            # what the operator can start. Each leaves a trial: a folder with its recording
+    # - Home: {record: false}       # this one would leave none
+    - Home
+    - Walk: {recovery: Recovery}    # the tree that runs by itself when this protocol fails
+    - ZeroAndWalk                   # without one the devices stay where they are, and the operator decides
+    - KneeRange
+    - Manual
+
+# The settings of the nodes of HORUS, by their name: only what differs from its default, or has none.
+settings:
+  /**:    # every node
+    data_root: ~/horus_data    # folder of the subjects, with their trials and calibrations
+
+  /horus/supervisor:
+    heartbeat_timeout: 2.0     # the page of the operator must be open, or a heartbeat sent from the console
+    # A sensor that is lost is a warning. To stop the devices instead, and to wait for it at the start:
+    # critical: [/sensors/imus]
+    # Who gets the trigger of a protocol with the step SendTrigger: services of drivers with a sync output.
+    # triggers: [/sensors/imus/send_trigger]
+
+  /horus/session:
+    # topics: [/devices/exo/joint_states, /horus/supervisor/state]    # record only these. Without it: everything
+    not_recorded:              # always left out. These and `topics` are regular expressions
+      - /rosout
+      - /parameter_events
+      - /controller_manager/(introspection_data|statistics)/
+    record_after_stop: 10.0    # a trial with an emergency stop that nobody resets ends after this time [s]
+
+  /human/emg:
+    source: /sensors/emg/emg        # topic with the raw data
+    calibrations: [mvc]             # one button each
+    mvc:
+      type: horus_human/EmgMvc      # the plugin that calculates it
+      duration: 3.0
+      hint: Contract the muscle as hard as you can, and hold it.
+
+  /human/imus:
+    # the simulated sensors, and the one of the device on the chest (with hw: loopback only)
+    sources: [/sensors/imus/inertial, /devices/exo/inertial_sensor_broadcaster/inertial]
+    calibrations: [pose]
+    pose:
+      type: horus_human/ImuStaticPose
+      duration: 3.0
+      hint: Stand upright and still, arms down, feet parallel, knees and pelvis forward.
+
+  /human/model:
+    look: $(find-pkg-share horus_sim)/config/person_look.yaml    # drawn with the meshes of the person there
+    # How each inertial sensor is strapped on the person. The name is the frame that its driver gives, and `rpy` the
+    # roll, pitch and yaw of its axes in the axes of the segment (x forward, y left, z up) [rad].
+    sensors: [imus_pelvis, imus_right_upper_leg, imus_right_lower_leg, imus_right_foot,
+              imus_left_upper_leg, imus_left_lower_leg, imus_left_foot, chest_imu]
+    imus_pelvis: {segment: pelvis, rpy: [0.0, -1.5708, 0.0]}                       # flat on the sacrum
+    imus_right_upper_leg: {segment: right_upper_leg, rpy: [1.5708, -1.5708, 0.0]}  # outside, above the knee
+    imus_right_lower_leg: {segment: right_lower_leg, rpy: [3.1416, -1.5708, 0.0]}  # flat on the shin
+    imus_right_foot: {segment: right_foot, rpy: [0.0, 0.0, 0.0]}                   # on the bridge of the foot
+    imus_left_upper_leg: {segment: left_upper_leg, rpy: [-1.5708, -1.5708, 0.0]}
+    imus_left_lower_leg: {segment: left_lower_leg, rpy: [3.1416, -1.5708, 0.0]}
+    imus_left_foot: {segment: left_foot, rpy: [0.0, 0.0, 0.0]}
+    chest_imu: {segment: t8, rpy: [3.1416, -1.5708, 0.0], xyz: [0.1, 0.0, 0.1]}    # flat on the sternum
+
+  /human/joint_angles:
+    source: /human/imus/inertial
+    method:
+      type: horus_estimators/SegmentDifference    # the difference between two neighbouring segments
+
+  /human/body_pose:
+    method:
+      type: horus_estimators/NoLevel    # the pelvis is fixed:
+      parent_frame: exo_pelvis         # in this frame of the device,
+      position: [0.0, 0.8, -0.855]      # 0.8 m to its left, on the same floor [m]

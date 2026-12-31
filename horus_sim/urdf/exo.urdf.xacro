@@ -1,0 +1,214 @@
+<?xml version="1.0"?>
+<!--
+  The simulated exoskeleton, worn by a person: a pelvis and two legs with hip, knee and ankle.
+
+  Axes: x forward, y left, z up (REP-103). Zero is standing. Positive is flexion on both sides: the thigh
+  goes forward, the shank goes back, the toes go up.
+
+  The meshes are of the left side; the right side mirrors them.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="exo">
+
+  <xacro:arg name="hw" default="loopback"/>           <!-- loopback: follows every command; mujoco: physics -->
+  <xacro:arg name="headless" default="false"/>    <!-- mujoco without its window -->
+  <xacro:arg name="scene" default="scene"/>       <!-- mujoco: the file in mujoco/. scene: the person is a part of the
+                                                       device; person: the person has legs of their own, in straps -->
+  <xacro:arg name="person" default="false"/>      <!-- draw the person inside the exoskeleton -->
+
+  <material name="exo"><color rgba="0.16 0.34 0.60 1"/></material>
+  <material name="person"><color rgba="0.80 0.78 0.75 1"/></material>
+
+  <!-- A part of the exoskeleton, with the part of the person that moves with it at `person_y` to the side.
+       `mass` [kg], its centre `com` [m] and `inertia` (ixx iyy izz) [kg m^2] are of both together, the same as in
+       mujoco/scene.xml, and as the two parts of mujoco/person.xml: a controller that carries the weight computes
+       it from them. -->
+  <xacro:macro name="body" params="name mesh person_mesh person_y:=0 mirror:=1 mass:=0 com:='0 0 0'
+    inertia:='0 0 0'">
+    <xacro:mesh_link name="exo_${name}" mesh="${mesh}" mirror="${mirror}" color="exo" mass="${mass}" com="${com}"
+      inertia="${inertia}"/>
+    <xacro:if value="$(arg person)">
+      <xacro:mesh_link name="exo_person_${name}" mesh="${person_mesh}" mirror="${mirror}" color="person"/>
+      <joint name="exo_person_${name}_strap" type="fixed">
+        <parent link="exo_${name}"/>
+        <child link="exo_person_${name}"/>
+        <origin xyz="0 ${person_y} 0"/>
+      </joint>
+    </xacro:if>
+  </xacro:macro>
+
+  <xacro:macro name="mesh_link" params="name mesh mirror color mass:=0 com:='0 0 0' inertia:='0 0 0'">
+    <link name="${name}">
+      <visual>
+        <geometry>
+          <mesh filename="package://horus_sim/meshes/${mesh}.stl" scale="1 ${mirror} 1"/>
+        </geometry>
+        <material name="${color}"/>
+      </visual>
+      <xacro:if value="${mass > 0}">
+        <xacro:property name="i" value="${inertia.split()}"/>
+        <inertial>
+          <origin xyz="${com}"/>
+          <mass value="${mass}"/>
+          <inertia ixx="${i[0]}" iyy="${i[1]}" izz="${i[2]}" ixy="0" ixz="0" iyz="0"/>
+        </inertial>
+      </xacro:if>
+    </link>
+  </xacro:macro>
+
+  <xacro:macro name="rotation" params="name parent child xyz axis lower upper velocity effort">
+    <joint name="${name}" type="revolute">
+      <parent link="exo_${parent}"/>
+      <child link="exo_${child}"/>
+      <origin xyz="${xyz}"/>
+      <axis xyz="${axis}"/>
+      <limit lower="${lower}" upper="${upper}" velocity="${velocity}" effort="${effort}"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- `left` is 1 for the left leg and -1 for the right one. -->
+  <xacro:macro name="leg" params="side left">
+    <xacro:body name="${side}_upper_leg" mesh="exo_upper_leg" person_mesh="person_upper_leg"
+      person_y="${left * -0.072}" mirror="${left}" mass="9" com="0 0 -0.17" inertia="0.13 0.13 0.03"/>
+    <xacro:body name="${side}_lower_leg" mesh="exo_lower_leg" person_mesh="person_lower_leg"
+      person_y="${left * -0.055}" mirror="${left}" mass="5" com="0 0 -0.19" inertia="0.07 0.07 0.01"/>
+    <xacro:body name="${side}_foot" mesh="exo_foot" person_mesh="person_foot"
+      person_y="${left * -0.039}" mirror="${left}" mass="1.8" com="0.05 0 -0.04" inertia="0.003 0.009 0.009"/>
+
+    <xacro:rotation name="${side}_hip_sagittal" parent="pelvis" child="${side}_upper_leg"
+      xyz="0 ${left * 0.162} 0" axis="0 -1 0" lower="-0.35" upper="1.75" velocity="3.0" effort="100"/>
+    <xacro:rotation name="${side}_knee_sagittal" parent="${side}_upper_leg" child="${side}_lower_leg"
+      xyz="0 ${left * -0.017} -0.375" axis="0 1 0" lower="0.0" upper="1.75" velocity="4.0" effort="100"/>
+    <xacro:rotation name="${side}_ankle_sagittal" parent="${side}_lower_leg" child="${side}_foot"
+      xyz="0 ${left * -0.016} -0.415" axis="0 -1 0" lower="-0.5" upper="0.35" velocity="3.0" effort="60"/>
+  </xacro:macro>
+
+  <xacro:body name="pelvis" mesh="exo_pelvis" person_mesh="person_upper_body"/>
+  <xacro:leg side="right" left="-1"/>
+  <xacro:leg side="left" left="1"/>
+
+  <!-- An inertial sensor fixed in the pelvis of the device, x forward and z up: a link here, because it is a part of
+       the device. An inertial sensor on the person has its place in the model of the person instead. -->
+  <xacro:property name="pelvis_imu_rpy" value="0 0 0"/>
+  <link name="exo_pelvis_imu"/>
+  <joint name="exo_pelvis_imu" type="fixed">
+    <parent link="exo_pelvis"/>
+    <child link="exo_pelvis_imu"/>
+    <origin xyz="-0.08 0 0.05" rpy="${pelvis_imu_rpy}"/>
+  </joint>
+
+  <!-- What ros2_control can command and read in each joint. `bias` is what the simulated torque sensor
+       reads too much [Nm]: a raw value that is not zero without load, as a real sensor gives. -->
+  <xacro:macro name="interfaces" params="joint bias">
+    <joint name="${joint}">
+      <xacro:if value="${'$(arg hw)' == 'loopback'}">
+        <param name="torque_bias">${bias}</param>
+      </xacro:if>
+      <command_interface name="position"/>
+      <command_interface name="effort"/>
+      <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- An inertial sensor, with the state interfaces of the stock IMU broadcaster. With loopback it does not move: it
+       gives a fixed orientation, `rpy` turned by `heading` about the vertical as a sensor without magnetometer
+       does, and gravity. -->
+  <xacro:macro name="inertial" params="name rpy heading">
+    <sensor name="${name}">
+      <state_interface name="orientation.x"/>
+      <state_interface name="orientation.y"/>
+      <state_interface name="orientation.z"/>
+      <state_interface name="orientation.w"/>
+      <state_interface name="angular_velocity.x"/>
+      <state_interface name="angular_velocity.y"/>
+      <state_interface name="angular_velocity.z"/>
+      <state_interface name="linear_acceleration.x"/>
+      <state_interface name="linear_acceleration.y"/>
+      <state_interface name="linear_acceleration.z"/>
+      <param name="rpy">${rpy}</param>
+      <param name="heading">${heading}</param>
+    </sensor>
+  </xacro:macro>
+
+  <!-- An inertial sensor of the simulation, by its name in the scene. -->
+  <xacro:macro name="simulated_inertial" params="name">
+    <sensor name="${name}">
+      <param name="mujoco_type">imu</param>
+      <param name="mujoco_sensor_name">${name}</param>
+      <state_interface name="orientation.x"/>
+      <state_interface name="orientation.y"/>
+      <state_interface name="orientation.z"/>
+      <state_interface name="orientation.w"/>
+      <state_interface name="angular_velocity.x"/>
+      <state_interface name="angular_velocity.y"/>
+      <state_interface name="angular_velocity.z"/>
+      <state_interface name="linear_acceleration.x"/>
+      <state_interface name="linear_acceleration.y"/>
+      <state_interface name="linear_acceleration.z"/>
+    </sensor>
+  </xacro:macro>
+
+  <ros2_control name="exo" type="system">
+    <hardware>
+      <xacro:if value="${'$(arg hw)' == 'loopback'}">
+        <plugin>horus_sim/LoopbackSystem</plugin>
+      </xacro:if>
+      <xacro:if value="${'$(arg hw)' == 'mujoco'}">
+        <plugin>mujoco_ros2_control/MujocoSystemInterface</plugin>
+        <param name="mujoco_model">$(find horus_sim)/mujoco/$(arg scene).xml</param>
+        <param name="pids_config_file">$(find horus_sim)/mujoco/gains.yaml</param>
+        <param name="headless">$(arg headless)</param>
+      </xacro:if>
+    </hardware>
+    <xacro:interfaces joint="right_hip_sagittal" bias="1.5"/>
+    <xacro:interfaces joint="right_knee_sagittal" bias="-0.8"/>
+    <xacro:interfaces joint="right_ankle_sagittal" bias="0.4"/>
+    <xacro:interfaces joint="left_hip_sagittal" bias="-1.1"/>
+    <xacro:interfaces joint="left_knee_sagittal" bias="0.6"/>
+    <xacro:interfaces joint="left_ankle_sagittal" bias="-0.3"/>
+    <!-- A sensor that is tied to no joint: the torque between the thigh of the person and the device. Its
+         `bias` is what it reads without load [Nm]. With loopback only: in MuJoCo there is no such sensor. -->
+    <xacro:if value="${'$(arg hw)' == 'loopback'}">
+      <sensor name="right_thigh_interaction">
+        <state_interface name="torque"/>
+        <param name="bias">0.7</param>
+      </sensor>
+      <!-- A load cell between the cuff of the right shank and the person: the force along its axis [N]. -->
+      <sensor name="right_shank_load_cell">
+        <state_interface name="force.z"/>
+        <param name="bias">-4.2</param>
+      </sensor>
+      <!-- The inertial sensor of the pelvis of the device. -->
+      <xacro:inertial name="pelvis_imu" rpy="${pelvis_imu_rpy}" heading="0.3"/>
+      <!-- On a strap on the chest of the person, flat on the sternum: its place is in the model of the person
+           (see demo.yaml of horus_bringup). The strap slipped 0.1 rad to the side. -->
+      <xacro:inertial name="chest_imu" rpy="-1.5708 -1.4708 -1.5708" heading="0.7"/>
+    </xacro:if>
+    <!-- With a person whose legs are their own: the same load cell, and an inertial sensor on each segment of the
+         legs of the person. -->
+    <xacro:if value="${'$(arg hw)' == 'mujoco' and '$(arg scene)' == 'person'}">
+      <sensor name="right_shank_load_cell">
+        <param name="mujoco_type">fts</param>
+        <param name="mujoco_sensor_name">right_shank_load_cell</param>
+        <state_interface name="force.z"/>
+      </sensor>
+      <xacro:simulated_inertial name="imus_pelvis"/>
+      <xacro:simulated_inertial name="imus_right_upper_leg"/>
+      <xacro:simulated_inertial name="imus_right_lower_leg"/>
+      <xacro:simulated_inertial name="imus_right_foot"/>
+      <xacro:simulated_inertial name="imus_left_upper_leg"/>
+      <xacro:simulated_inertial name="imus_left_lower_leg"/>
+      <xacro:simulated_inertial name="imus_left_foot"/>
+    </xacro:if>
+    <!-- Exists with loopback only: a value written to `inject_fault` makes the device fail (see the README), and
+         `fault` says which fault it has, 0 for none. -->
+    <xacro:if value="${'$(arg hw)' == 'loopback'}">
+      <gpio name="device">
+        <command_interface name="inject_fault"/>
+        <state_interface name="fault"/>
+      </gpio>
+    </xacro:if>
+  </ros2_control>
+
+</robot>

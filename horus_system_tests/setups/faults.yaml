@@ -1,0 +1,8 @@
+title: Simulated exoskeleton that can fail
+description: The same simulated device, with the controller that makes its hardware fail on command, to try what a fault does.
+base: demo    # everything of demo.yaml, except what follows
+
+devices:
+  exo:
+    start: [joint_state_broadcaster, safety_controller, imu_broadcaster, inertial_sensor_broadcaster,
+            fault_broadcaster, fault_injector]

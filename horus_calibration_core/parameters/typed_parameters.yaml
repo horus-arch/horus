@@ -1,0 +1,9 @@
+typed:
+  fields:
+    type: string_array
+    default_value: []
+    description: "What the operator types for each unit, e.g. threshold and maximum, each in the unit of the value that the calibration is for."
+    read_only: true
+    validation:
+      not_empty<>: []
+      unique<>: []

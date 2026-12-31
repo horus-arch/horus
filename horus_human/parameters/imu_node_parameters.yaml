@@ -1,0 +1,18 @@
+imu_node:
+  sources:
+    type: string_array
+    default_value: []
+    description: "Topics with the raw data of the sensors (human_msgs/InertialSensorArray), for example a suit of
+      sensors and a sensor of a device. Each message publishes all the segments, with the last data of each. When two
+      topics have a sensor on the same segment, the first topic of the list gives it."
+    read_only: true
+    validation:
+      not_empty<>: []
+      unique<>: []
+  source_timeout:
+    type: double
+    default_value: 1.0
+    description: "A sensor is silent after this time without data [s]: an error on /diagnostics, and its segment is left out."
+    read_only: true
+    validation:
+      gt<>: [0.0]

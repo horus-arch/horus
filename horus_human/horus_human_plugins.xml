@@ -1,0 +1,10 @@
+<library path="horus_human_calibrations">
+  <class name="horus_human/EmgMvc" type="horus_human::EmgMvc"
+         base_class_type="horus_calibration_core::ScalarCalibration">
+    <description>Maximum voluntary contraction: the envelope of a muscle is divided by its highest value.</description>
+  </class>
+  <class name="horus_human/ImuStaticPose" type="horus_human::ImuStaticPose"
+         base_class_type="horus_human::InertialCalibration">
+    <description>Alignment of an inertial sensor with its segment, from a pose in which the person stands still.</description>
+  </class>
+</library>

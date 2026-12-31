@@ -1,0 +1,33 @@
+# The behaviors of the arm.
+/**/generator_server:
+  ros__parameters:
+    behaviors: [home, flex, curl, manual]
+
+    home:    # the arm down, with the elbow a little bent
+      generator: horus_generators/Waypoints
+      times: [2.0]
+      arrive_tolerance: 0.1    # it fails when a joint is farther from its point at the end [rad]
+      commands: [right_elbow_sagittal/position]
+      right_elbow_sagittal/position: {points: [0.1]}
+
+    flex:    # the hand up
+      generator: horus_generators/Waypoints
+      times: [2.0]
+      commands: [right_elbow_sagittal/position]
+      right_elbow_sagittal/position: {points: [1.4]}
+
+    curl:    # up and down, until it is ended
+      generator: horus_generators/Pattern
+      period: 3.0
+      start_duration: 1.0
+      curves: [elbow]
+      elbow: {values: [0.1, 0.3, 0.7, 1.1, 1.35, 1.4, 1.35, 1.1, 0.7, 0.3]}
+      commands: [right_elbow_sagittal/position]
+      right_elbow_sagittal/position: {curve: elbow, phase: 0.0}
+
+    manual:  # the elbow and the stimulation, set by hand, until it is ended
+      generator: horus_generators/Manual
+      commands: [right_elbow_sagittal/position, right_biceps_brachii/pulse_width, right_biceps_brachii/current]
+      # how fast the stimulation may change: its whole range in about a second
+      right_biceps_brachii/pulse_width: {rate: 0.0003}   # [s/s]
+      right_biceps_brachii/current: {rate: 0.06}         # [A/s]

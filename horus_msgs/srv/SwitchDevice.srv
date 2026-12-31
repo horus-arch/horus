@@ -1,0 +1,19 @@
+# Switch the hardware of a device and its controllers. The answer comes when it is done. The supervisor asks this for
+# the operator; a program asks the supervisor (SupervisorCommand), which knows whether it is allowed now.
+
+uint8 COMMAND_OFF = 0       # controllers off, then the hardware: the link is closed
+uint8 COMMAND_ON = 1        # the hardware, then the controllers. When it does not work, it is switched off again
+uint8 COMMAND_RECOVER = 2   # after a failure: start only what is not active, which clears the fault of the driver. A
+                            # device whose actuators were off gets no power by it
+uint8 COMMAND_ACTUATORS_OFF = 3   # the controllers that command it off, then its hardware inactive: the link stays, and
+                                  # what it measures goes on
+uint8 COMMAND_ACTUATORS_ON = 4    # its hardware active, then those controllers. When it does not work, the actuators
+                                  # are off again
+uint8 COMMAND_GIVE_UP = 5   # nobody waits any more for what is being switched on: when it changed something already,
+                            # the actuators go off, or the whole device after COMMAND_ON. It is answered at once
+
+uint8 command               # COMMAND_*
+---
+bool success                # it was done
+string message              # why it did not work, empty when it did
+bool changed                # whether there was something to switch

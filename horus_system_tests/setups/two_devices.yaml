@@ -1,0 +1,48 @@
+title: Simulated exoskeleton and arm
+description: Two devices in one setup. A protocol moves the devices that its steps name, and the other one holds.
+base: demo    # everything of demo.yaml, and
+
+devices:
+  arm:    # a second device
+    package: horus_sim
+    description: urdf/arm.urdf.xacro
+    controllers: [config/arm_controllers.yaml, config/arm_safety_controller.yaml]
+    behaviors: [config/arm_behaviors.yaml]
+    power_at_start: true
+    calibration:
+      torque_zero:
+        type: horus_device_calibration/Zero
+        interface: effort
+        duration: 2.0
+        hint: The arm at rest, with no load on it.
+      # What the operator finds by hand with the protocol ManualArm, for each channel and each subject, and types:
+      # the stimulation at which the muscle first contracts, and the most that the subject takes. The safety
+      # controller keeps the channel below that maximum (limit_max).
+      pulse_width:
+        type: horus_calibration_core/Typed
+        interface: pulse_width
+        names: [right_biceps_brachii]
+        fields: [threshold, maximum]
+        limit_max: maximum
+        hint: Pulse width [s], found with the current that is used.
+      current:
+        type: horus_calibration_core/Typed
+        interface: current
+        names: [right_biceps_brachii]
+        fields: [threshold, maximum]
+        limit_max: maximum
+        hint: Current [A], found with the pulse width that is used.
+
+protocols:    # with two devices, every step of a protocol names its device
+  files: [trees/two_devices.xml]
+  start:
+    - Home
+    - Walk: {recovery: LegsRecovery}    # it brings back only what the protocol moved
+    # What a protocol needs before it starts: <node>/<calibration>, with a result for every unit. ManualArm, with
+    # which the values are found, needs nothing.
+    - Curl:
+        recovery: ArmRecovery
+        needs: [/devices/arm/calibration/pulse_width, /devices/arm/calibration/current]
+    - WalkAndCurl: {recovery: Recovery}
+    - Manual
+    - ManualArm

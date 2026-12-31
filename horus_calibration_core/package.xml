@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>horus_calibration_core</name>
+  <version>0.0.1</version>
+  <description>
+    What a calibration is in HORUS: the plugin interface, the files of each subject, and the host that a node
+    uses to run its calibrations.
+  </description>
+  <maintainer email="diogo.roseira.sil@gmail.com">DRSCODEX</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>horus_common</buildtool_depend>
+
+  <depend>generate_parameter_library</depend>
+  <depend>horus_common</depend>
+  <depend>horus_msgs</depend>
+  <depend>lifecycle_msgs</depend>
+  <depend>pluginlib</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_action</depend>
+  <depend>rclcpp_lifecycle</depend>
+  <depend>rosbag2_cpp</depend>
+  <depend>rosbag2_storage</depend>
+  <depend>std_srvs</depend>
+  <depend>yaml_cpp_vendor</depend>
+
+  <exec_depend>rosbag2_storage_mcap</exec_depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>ament_cmake_ros</test_depend>
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>horus_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

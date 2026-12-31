@@ -1,0 +1,78 @@
+<?xml version="1.0"?>
+<!--
+  The protocols of a setup with two devices: the simulated exoskeleton (`exo`) and the arm (`arm`).
+
+  With more than one device, every step says which device it moves. While a protocol runs, only the devices
+  that its steps name may move: in `Walk` the arm holds, and refuses every command.
+-->
+<root BTCPP_format="4">
+
+  <!-- Both devices at once. It ends when both are at home. -->
+  <BehaviorTree ID="Home">
+    <Parallel>
+      <ExecuteBehavior device="exo" behavior="home"/>
+      <ExecuteBehavior device="arm" behavior="home"/>
+    </Parallel>
+  </BehaviorTree>
+
+  <!-- Only the exoskeleton. -->
+  <BehaviorTree ID="Walk">
+    <Sequence>
+      <ExecuteBehavior device="exo" behavior="home"/>
+      <ExecuteBehavior device="exo" behavior="walk" duration="10"/>
+      <ExecuteBehavior device="exo" behavior="home"/>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- Only the arm. -->
+  <BehaviorTree ID="Curl">
+    <Sequence>
+      <ExecuteBehavior device="arm" behavior="home"/>
+      <ExecuteBehavior device="arm" behavior="curl" duration="9"/>
+      <ExecuteBehavior device="arm" behavior="home"/>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- Both: they walk and curl at the same time. -->
+  <BehaviorTree ID="WalkAndCurl">
+    <Sequence>
+      <SubTree ID="Home"/>
+      <Parallel>
+        <ExecuteBehavior device="exo" behavior="walk" duration="10"/>
+        <ExecuteBehavior device="arm" behavior="curl" duration="10"/>
+      </Parallel>
+      <SubTree ID="Home"/>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- By hand, until the operator stops the protocol: the joints of the exoskeleton, or the elbow and the
+       stimulation of the arm. -->
+  <BehaviorTree ID="Manual">
+    <ExecuteBehavior device="exo" behavior="manual"/>
+  </BehaviorTree>
+
+  <BehaviorTree ID="ManualArm">
+    <ExecuteBehavior device="arm" behavior="manual"/>
+  </BehaviorTree>
+
+  <!-- What runs by itself after a protocol failed: each protocol has the one that brings back what it moved, as the
+       setup says. If it fails too, both devices stop until a reset. -->
+  <BehaviorTree ID="LegsRecovery">
+    <RetryUntilSuccessful num_attempts="2">
+      <ExecuteBehavior device="exo" behavior="home"/>
+    </RetryUntilSuccessful>
+  </BehaviorTree>
+
+  <BehaviorTree ID="ArmRecovery">
+    <RetryUntilSuccessful num_attempts="2">
+      <ExecuteBehavior device="arm" behavior="home"/>
+    </RetryUntilSuccessful>
+  </BehaviorTree>
+
+  <BehaviorTree ID="Recovery">
+    <RetryUntilSuccessful num_attempts="2">
+      <SubTree ID="Home"/>
+    </RetryUntilSuccessful>
+  </BehaviorTree>
+
+</root>

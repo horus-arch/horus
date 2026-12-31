@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!--
+  A protocol that moves nothing: what runs in the setup is recorded until the operator stops it. A setup names this
+  file as $(find-pkg-share horus_bt)/trees/record.xml. For a fixed time, write a tree with only <Sleep msec="10000"/>.
+-->
+<root BTCPP_format="4">
+
+  <BehaviorTree ID="Record">
+    <KeepRunningUntilFailure>
+      <Sleep msec="1000"/>
+    </KeepRunningUntilFailure>
+  </BehaviorTree>
+
+</root>

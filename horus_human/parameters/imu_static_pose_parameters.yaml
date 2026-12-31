@@ -1,0 +1,28 @@
+imu_static_pose:
+  still:
+    type: double
+    default_value: 0.05
+    description: "Largest angle by which a sensor may turn while it collects [rad]. Above it the calibration fails."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  max_correction:
+    type: double
+    default_value: 0.6
+    description: "Largest angle by which gravity may correct the strapping that the body model has [rad]. Above it
+      the written strapping is taken to be wrong, and the calibration fails."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  common_heading:
+    type: bool
+    default_value: false
+    description: "The sensors have the same heading after every start, as those that find north with a magnetometer. A
+      result then stays in use when they start again, also on another day. Without it the pose is taken again."
+    read_only: true
+  prefix:
+    type: string
+    default_value: "human_"
+    description: "In front of the name of every segment in the frames of the body model (`prefix` of
+      horus_human_description)."
+    read_only: true

@@ -1,0 +1,11 @@
+# Start a setup: all the programs of one system. Refused while another one runs.
+
+string NO_SUBJECT=none      # nobody: the trials and calibrations get no name
+
+string setup                # one of SetupState.setups
+string subject              # for whom: the drivers start with what this subject uses. Empty: the one that was
+                            # selected last
+bool create                 # make the subject when it does not exist yet; otherwise an unknown one is refused
+---
+bool success                # it was done
+string message              # why it was refused, empty if it was not

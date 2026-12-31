@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>horus_human</name>
+  <version>0.0.1</version>
+  <description>
+    The sensing nodes of HORUS: they turn the raw data of a sensor into data about the person, with the
+    calibrations of the subject.
+  </description>
+  <maintainer email="diogo.roseira.sil@gmail.com">DRSCODEX</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>horus_common</buildtool_depend>
+
+  <depend>diagnostic_msgs</depend>
+  <depend>generate_parameter_library</depend>
+  <depend>horus_calibration_core</depend>
+  <depend>human_msgs</depend>
+  <depend>pluginlib</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_components</depend>
+  <depend>rclcpp_lifecycle</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>ament_cmake_ros</test_depend>
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>builtin_interfaces</test_depend>
+  <test_depend>horus_lint_common</test_depend>
+  <test_depend>horus_sim</test_depend>
+  <test_depend>horus_msgs</test_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <test_depend>lifecycle_msgs</test_depend>
+  <test_depend>launch_testing_ros</test_depend>
+  <test_depend>rcl_interfaces</test_depend>
+  <test_depend>rosbag2_py</test_depend>
+  <test_depend>sensor_msgs</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

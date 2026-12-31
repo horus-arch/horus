@@ -1,0 +1,71 @@
+# The behaviors of the simulated exoskeleton.
+/**/generator_server:
+  ros__parameters:
+    behaviors: [home, sit, walk, manual]
+
+    home:    # standing, with the knees a little bent
+      generator: horus_generators/Waypoints
+      times: [3.0]
+      arrive_tolerance: 0.1    # it fails when a joint is farther from its point at the end [rad]
+      commands:
+        - right_hip_sagittal/position
+        - right_knee_sagittal/position
+        - right_ankle_sagittal/position
+        - left_hip_sagittal/position
+        - left_knee_sagittal/position
+        - left_ankle_sagittal/position
+      right_hip_sagittal/position: {points: [0.05]}
+      right_knee_sagittal/position: {points: [0.1]}
+      right_ankle_sagittal/position: {points: [0.05]}
+      left_hip_sagittal/position: {points: [0.05]}
+      left_knee_sagittal/position: {points: [0.1]}
+      left_ankle_sagittal/position: {points: [0.05]}
+
+    sit:
+      generator: horus_generators/Waypoints
+      times: [2.0, 4.0]
+      commands:
+        - right_hip_sagittal/position
+        - right_knee_sagittal/position
+        - right_ankle_sagittal/position
+        - left_hip_sagittal/position
+        - left_knee_sagittal/position
+        - left_ankle_sagittal/position
+      right_hip_sagittal/position: {points: [0.7, 1.5]}
+      right_knee_sagittal/position: {points: [0.8, 1.5]}
+      right_ankle_sagittal/position: {points: [0.1, 0.0]}
+      left_hip_sagittal/position: {points: [0.7, 1.5]}
+      left_knee_sagittal/position: {points: [0.8, 1.5]}
+      left_ankle_sagittal/position: {points: [0.1, 0.0]}
+
+    walk:    # an example of a gait, one value every tenth of the cycle, from the contact of the heel
+      generator: horus_generators/Pattern
+      period: 3.0
+      start_duration: 2.0
+      curves: [hip, knee, ankle]
+      hip: {values: [0.52, 0.44, 0.26, 0.09, -0.09, -0.17, -0.09, 0.17, 0.44, 0.56]}
+      knee: {values: [0.09, 0.26, 0.26, 0.14, 0.09, 0.21, 0.61, 1.05, 0.87, 0.35]}
+      ankle: {values: [0.0, -0.09, 0.05, 0.14, 0.17, 0.09, -0.26, -0.14, 0.0, 0.03]}
+      commands:
+        - right_hip_sagittal/position
+        - right_knee_sagittal/position
+        - right_ankle_sagittal/position
+        - left_hip_sagittal/position
+        - left_knee_sagittal/position
+        - left_ankle_sagittal/position
+      right_hip_sagittal/position: {curve: hip, phase: 0.0}
+      right_knee_sagittal/position: {curve: knee, phase: 0.0}
+      right_ankle_sagittal/position: {curve: ankle, phase: 0.0}
+      left_hip_sagittal/position: {curve: hip, phase: 0.5}
+      left_knee_sagittal/position: {curve: knee, phase: 0.5}
+      left_ankle_sagittal/position: {curve: ankle, phase: 0.5}
+
+    manual:  # every joint by hand, until it is ended
+      generator: horus_generators/Manual
+      commands:
+        - right_hip_sagittal/position
+        - right_knee_sagittal/position
+        - right_ankle_sagittal/position
+        - left_hip_sagittal/position
+        - left_knee_sagittal/position
+        - left_ankle_sagittal/position

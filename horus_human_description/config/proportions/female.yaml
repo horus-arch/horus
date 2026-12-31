@@ -1,0 +1,93 @@
+# Proportions of an adult woman: where the joints of the 23 segments are, and how the body mass is divided.
+#
+# A value marked `assumed` is not from a source: it is a simple rule, to be replaced when a source has it.
+
+sources:
+  lengths: >-
+    The joint positions of the 23-segment body model of Xsens MVN, read from the skeleton of its free
+    puppet model as shares of its height (1.783 m).
+    https://www.xsens.com/entertainment/free-xsens-motion-capture-animation-assets
+    Its foot includes a shoe. The same shares are used for men and women, which is assumed.
+  masses: >-
+    de Leva, P. (1996). Adjustments to Zatsiorsky-Seluyanov's segment inertia parameters. Journal of
+    Biomechanics, 29(9), 1223-1230, table 4, values for females (1.735 m, 61.9 kg).
+  joint_limits: >-
+    Soucie, J. M. et al. (2011). Range of motion measurements: reference values and a database for
+    comparison studies. Haemophilia, 17(3), 500-507, https://doi.org/10.1111/j.1365-2516.2010.02399.x
+    The means of women of 20 to 44 years, from
+    https://archive.cdc.gov/www_cdc_gov/ncbddd/jointrom/index.html
+
+reference: {height: 1.735, mass: 61.9}    # used when a subject has no height or no mass [m, kg]
+
+# Each value is a share of the body height.
+lengths:
+  ankle: 0.0367               # floor to the ankle joint, without shoes
+  lower_leg: 0.2392           # knee to ankle
+  upper_leg: 0.2426           # hip to knee
+  hip_drop: 0.0352            # the hip joints are this much below the pelvis origin
+  hip_half_width: 0.0440      # each hip joint is this much to the side of the pelvis origin
+  pelvis: 0.0393              # pelvis origin to L5/S1
+  l5: 0.0662                  # L5/S1 to L4/L3
+  l3: 0.0580                  # L4/L3 to L1/T12
+  t12: 0.0579                 # L1/T12 to T9/T8
+  t8: 0.0785                  # T9/T8 to T1/C7
+  neck: 0.0785                # T1/C7 to C1/head
+  head: 0.0722                # C1/head to the top of the head
+  shoulder_up: 0.0503         # each shoulder segment starts this much above T9/T8
+  shoulder_in: 0.0393         # and this much to the side of the spine
+  shoulder: 0.0600            # start of the shoulder segment to the shoulder joint
+  upper_arm: 0.1872           # shoulder to elbow
+  forearm: 0.1729             # elbow to wrist
+  hand: 0.0977                # wrist to the tip of the middle finger
+  heel_back: 0.0423           # the heel is this much behind the ankle
+  toe_base_forward: 0.0803    # the base of the toes is this much in front of the ankle
+  toe_tip_forward: 0.1280     # the tip of the toes is this much in front of the ankle
+  toe_base_height: 0.0016     # the base of the toes is this much above the floor
+
+# How a measurement on the skin gives the place of a joint. All assumed.
+landmarks:
+  hip_joints_per_hip_width: 0.66              # distance of the hip joints / distance of the front hip bones
+  shoulder_joints_per_shoulder_width: 0.90    # distance of the shoulder joints / distance of the shoulder tips
+  hip_joint_per_hip_height: 1.0               # height of the hip joint / height of the outer hip bone
+  shoulder_joint_per_shoulder_height: 1.0     # height of the shoulder joint / height of the shoulder tip
+
+# For each kind of segment:
+#   mass      share of the body mass
+#   com       center of mass, as a share of the length of the segment from its first joint
+#   gyration  radius of gyration about the axis to the front, to the side, and along the segment,
+#             each as a share of the length of the segment
+# The arms and legs are the rows of the table that run from joint to joint (the hand to the fingertip).
+segments:
+  upper_leg: {mass: 0.1478, com: 0.3612, gyration: [0.369, 0.364, 0.162]}
+  lower_leg: {mass: 0.0481, com: 0.4352, gyration: [0.267, 0.263, 0.092]}
+  # The source has the foot from the heel to the tip of the toes, with its center of mass at 0.4014 of that
+  # length from the heel. Here the toes are a segment of their own: a tenth of that mass, assumed.
+  foot: {mass: 0.01161, com_from_heel: 0.4014, gyration: [0.299, 0.279, 0.139]}
+  toe: {mass: 0.00129, com: 0.5, gyration: [0.3, 0.3, 0.3], assumed: [mass, com, gyration]}
+  upper_arm: {mass: 0.0255, com: 0.5754, gyration: [0.278, 0.260, 0.148]}
+  forearm: {mass: 0.0138, com: 0.4559, gyration: [0.261, 0.257, 0.094]}
+  hand: {mass: 0.0056, com: 0.3427, gyration: [0.244, 0.208, 0.154]}
+  # The source has the trunk in three parts: lower (0.1247), middle (0.1465) and upper (0.1545). The lower part
+  # is taken as the pelvis. The middle part is divided between L5 and L3, and the upper part, without the two
+  # shoulder segments, between T12 and T8, each by their lengths.
+  pelvis: {mass: 0.1247, com: 0.5, gyration: [0.35, 0.35, 0.35], assumed: [com, gyration]}
+  l5: {mass: 0.0781, com: 0.5, gyration: [0.35, 0.35, 0.35], assumed: [mass, com, gyration]}
+  l3: {mass: 0.0684, com: 0.5, gyration: [0.35, 0.35, 0.35], assumed: [mass, com, gyration]}
+  t12: {mass: 0.0613, com: 0.5, gyration: [0.35, 0.35, 0.35], assumed: [mass, com, gyration]}
+  t8: {mass: 0.0832, com: 0.5, gyration: [0.35, 0.35, 0.35], assumed: [mass, com, gyration]}
+  shoulder: {mass: 0.0050, com: 0.5, gyration: [0.3, 0.3, 0.3], assumed: [mass, com, gyration]}
+  # The source has the head and the neck as one segment (0.0668). A fifth of it is taken as the neck.
+  neck: {mass: 0.01336, com: 0.5, gyration: [0.35, 0.35, 0.35], assumed: [mass, com, gyration]}
+  head: {mass: 0.05344, com: 0.5, gyration: [0.45, 0.45, 0.40], assumed: [mass, com, gyration]}
+
+# How far a joint of a healthy person goes [degrees], when somebody else moves it: [least, most], in the directions
+# of the joints of the body. It counts for a subject whose own limits are not known. Half of all people go less far,
+# and a patient may go much less far. The ankle was measured without weight on it: standing up or sitting down bends
+# it further. A joint that is not here has no limit from this table.
+joint_limits:
+  hip_sagittal: [-18.1, 133.8]        # extension, flexion
+  knee_sagittal: [-1.6, 141.9]        # extension, flexion
+  ankle_sagittal: [-62.1, 13.8]       # plantar flexion, dorsiflexion
+  shoulder_sagittal: [null, 172.0]    # the source has only the flexion
+  elbow_sagittal: [-4.7, 150.0]       # extension, flexion
+  elbow_transverse: [-90.6, 82.0]     # supination, pronation

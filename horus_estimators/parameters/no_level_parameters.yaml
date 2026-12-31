@@ -1,0 +1,15 @@
+no_level:
+  parent_frame:
+    type: string
+    default_value: ""
+    description: "Frame in which the pelvis is fixed, e.g. one of a device."
+    read_only: true
+    validation:
+      not_empty<>: []
+  position:
+    type: double_array
+    default_value: [0.0, 0.0, 0.0]
+    description: "In that frame: where the body stands (x, y), and the height of the floor under it (z) [m]."
+    read_only: true
+    validation:
+      fixed_size<>: [3]

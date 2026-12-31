@@ -1,0 +1,20 @@
+sensor:
+  segment:
+    type: string
+    default_value: ""
+    description: "The segment that the sensor is strapped on."
+    read_only: true
+  rpy:
+    type: double_array
+    default_value: [0.0, 0.0, 0.0]
+    description: "How the axes of the sensor are turned on the segment: roll, pitch, yaw [rad]."
+    read_only: true
+    validation:
+      fixed_size<>: [3]
+  xyz:
+    type: double_array
+    default_value: [0.0, 0.0, 0.0]
+    description: "Where the sensor is on the segment [m]."
+    read_only: true
+    validation:
+      fixed_size<>: [3]

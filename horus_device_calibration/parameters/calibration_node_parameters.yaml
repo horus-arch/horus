@@ -1,0 +1,60 @@
+calibration_node:
+  source:
+    type: string
+    default_value: "dynamic_joint_states"
+    description: "Topic with every value that the device measures, by name (control_msgs/DynamicJointState, as the joint state broadcaster publishes it)."
+    read_only: true
+    validation:
+      not_empty<>: []
+  source_timeout:
+    type: double
+    default_value: 1.0
+    description: "The device is silent after this time without data: an error on /diagnostics [s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  controller:
+    type: string
+    default_value: ""
+    description: "Name of the controller that corrects the values inside the control loop (chained_filter_controller with the Offset filter of this package). Empty: this node corrects them and publishes them."
+    read_only: true
+  controller_timeout:
+    type: double
+    default_value: 2.0
+    description: "Longest wait for that controller, or the safety controller, to answer a request [s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  body:
+    type: string
+    default_value: ""
+    description: "Topic of the body of the subject (horus_msgs/BodyState). The safety controller of the device gets how far its joints go, where no calibration measured it. Empty: there is no body model."
+    read_only: true
+  calibrations:
+    type: string_array
+    default_value: []
+    description: "Names of the calibrations of the node, the same setting that the host of the calibrations reads. Each has two more settings here, which say which values of the device it handles."
+    read_only: true
+    validation:
+      unique<>: []
+  __map_calibrations:
+    interface:
+      type: string
+      default_value: ""
+      description: "The interface whose values the calibration handles, e.g. effort. It has no useful default: a calibration without it is refused when the node is configured."
+      read_only: true
+    names:
+      type: string_array
+      default_value: []
+      description: "The names whose values it handles, e.g. the joints or a sensor. Empty: every name that has the interface."
+      read_only: true
+    limit_max:
+      type: string
+      default_value: ""
+      description: "The number of a result that is the most that the subject takes, e.g. the typed value maximum, or highest of a Range. The safety controller of the device keeps the command of each name below it. Empty: no such limit."
+      read_only: true
+    limit_min:
+      type: string
+      default_value: ""
+      description: "The number of a result that is the least that the subject takes, e.g. lowest of a Range. The safety controller keeps the command of each name above it. Empty: no such limit."
+      read_only: true

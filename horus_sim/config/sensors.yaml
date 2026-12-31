@@ -1,0 +1,23 @@
+# The settings of the simulated sensors of the program `person`, one part for each node. A setup names this file
+# (`config` of the sensor), and gives the driver nothing else. `/**/` in front of the name fits any namespace. What
+# is not here has its default (README).
+
+/**/emg:
+  ros__parameters:
+    muscles: [right_rectus_femoris, right_biceps_femoris, left_rectus_femoris, left_biceps_femoris]
+    contraction: 0.2         # how strongly the person contracts, 0 to 1. It can be set while it runs
+    amplitude: 0.001         # of the signal at full contraction [V]
+    rate: 50.0               # messages per second
+
+/**/imus:
+  ros__parameters:
+    segments: [pelvis, right_upper_leg, right_lower_leg, right_foot, left_upper_leg, left_lower_leg, left_foot]
+    rate: 100.0
+
+/**/insoles:
+  ros__parameters:
+    left_load: 350.0         # of each foot [N]. It can be set while it runs
+    right_load: 350.0
+    contact_force: 20.0      # a foot touches the ground from this force on [N]
+    region_force: 5.0        # and a part of it from this one [N]
+    rate: 100.0

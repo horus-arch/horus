@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Give the built page of the operator to a browser.
+
+page_server <folder of the page> <address> <port>
+"""
+
+import functools
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import signal
+import sys
+
+
+class Page(SimpleHTTPRequestHandler):
+    """Serves the files of the page, and writes only what went wrong."""
+
+    def log_request(self, code='-', size='-'):
+        """Say nothing about a request that was answered."""
+
+    def end_headers(self):
+        """Tell the browser to ask again every time, so that it shows the page of this HORUS."""
+        self.send_header('Cache-Control', 'no-cache')
+        super().end_headers()
+
+
+def stop(*_):
+    """End the program without an error; a second signal changes nothing."""
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    raise SystemExit(0)
+
+
+def main():
+    """Serve until the program is told to end."""
+    folder, address, port = sys.argv[1:4]
+    signal.signal(signal.SIGINT, stop)
+    signal.signal(signal.SIGTERM, stop)
+    page = functools.partial(Page, directory=folder)
+    with ThreadingHTTPServer((address, int(port)), page) as server:
+        server.serve_forever()
+
+
+if __name__ == '__main__':
+    main()

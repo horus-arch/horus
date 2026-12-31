@@ -1,0 +1,17 @@
+# The simulated exoskeleton with hips and knees in position, and the ankles in torque.
+/**/safety_controller:
+  ros__parameters:
+    type: horus_control/SafetyController
+    commands:
+      - right_hip_sagittal/position
+      - right_knee_sagittal/position
+      - right_ankle_sagittal/effort
+      - left_hip_sagittal/position
+      - left_knee_sagittal/position
+      - left_ankle_sagittal/effort
+    right_hip_sagittal/position: {on_stop: keep}
+    right_knee_sagittal/position: {on_stop: keep}
+    right_ankle_sagittal/effort: {on_stop: 0.0}
+    left_hip_sagittal/position: {on_stop: keep}
+    left_knee_sagittal/position: {on_stop: keep}
+    left_ankle_sagittal/effort: {on_stop: 0.0}

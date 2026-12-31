@@ -1,0 +1,16 @@
+# Controllers above the safety controller: each computes the command of one joint. When one fails, ros2_control
+# switches the safety controller off with it, and starts it again because of `fallback_controllers`.
+/**/upper_controller:
+  ros__parameters:
+    type: forward_command_controller/ForwardCommandController
+    update_rate: 50    # [Hz] a tenth of the control loop: between two values the last one counts
+    fallback_controllers: [safety_controller]
+    joints: [safety_controller/right_knee_sagittal]
+    interface_name: position
+/**/silent_controller:
+  ros__parameters:
+    type: forward_command_controller/ForwardCommandController
+    update_rate: 5     # [Hz] 0.2 s between two values: longer than anything that moves a device may be silent
+    fallback_controllers: [safety_controller]
+    joints: [safety_controller/right_hip_sagittal]
+    interface_name: position

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# pre-commit hook: format C/C++ with the HORUS config, from any repo. Needs clang-format on PATH.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+exec clang-format -i --style="file:${here}/config/.clang-format" "$@"

@@ -1,0 +1,110 @@
+/* The look of the page: every colour, size and font is named here, and the components use the names only. */
+
+:root {
+  /* Dark, the default */
+  --bg: #1a1917;
+  --bg-elevated: #21201e;
+  --bg-inset: #141210;
+
+  --border: #2d2b29;
+  --border-strong: #403d3a;
+
+  --text: #e6e4e1;
+  --text-muted: #a3a09c;
+  --text-faint: #6b6864;
+
+  --accent: #5aaecc;
+  --accent-muted: rgba(90, 174, 204, 0.14);
+
+  /* States. Red is for the emergency stop and for faults only. */
+  --success: #4aaa76;
+  --success-muted: rgba(74, 170, 118, 0.14);
+  --warning: #d98f3e;
+  --warning-muted: rgba(217, 143, 62, 0.14);
+  --danger: #d95c5c;
+  --danger-muted: rgba(217, 92, 92, 0.14);
+  --danger-solid: #c93838;
+
+  --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  --transition: 150ms ease;
+}
+
+[data-theme='light'] {
+  --bg: #f4f2ef;
+  --bg-elevated: #fdfcfb;
+  --bg-inset: #eae8e4;
+
+  --border: #d8d5d0;
+  --border-strong: #b8b5b0;
+
+  --text: #1a1917;
+  --text-muted: #565350;
+  --text-faint: #8a8783;
+
+  --accent: #1e7ea0;
+  --accent-muted: rgba(30, 126, 160, 0.1);
+
+  --success: #2e7a50;
+  --success-muted: rgba(46, 122, 80, 0.12);
+  --warning: #9a6025;
+  --warning-muted: rgba(154, 96, 37, 0.12);
+  --danger: #be3a3a;
+  --danger-muted: rgba(190, 58, 58, 0.1);
+  --danger-solid: #c22f2f;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: inherit;
+  color: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+a {
+  color: var(--accent);
+}

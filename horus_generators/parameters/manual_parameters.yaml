@@ -1,0 +1,23 @@
+manual:
+  commands:
+    type: string_array
+    default_value: []
+    description: "What the operator sets, as the safety controller names it: <name>/<interface>."
+    read_only: true
+    validation:
+      not_empty<>: []
+      unique<>: []
+  speed:
+    type: double
+    default_value: 0.5
+    description: "Largest speed of a joint position that it sets, unless the position has a rate of its own [rad/s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  __map_commands:
+    rate:
+      type: double
+      default_value: .nan
+      description: "Largest speed at which the command changes [its unit per second]. A command that is no position
+        needs it; a position has speed when it is not given."
+      read_only: true

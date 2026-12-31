@@ -1,0 +1,8 @@
+# Write how far joints of the selected subject go into its file. The safety controller of a device keeps its joints
+# within them. Refused without a subject, while a trial is recorded or a device may move, and when a limit cannot be
+# one: the file is not changed.
+
+JointLimits[] limits    # a side that is not given is the one of the table again; a joint that is not here stays
+---
+bool success            # it was done
+string message          # why it was refused, empty if it was not

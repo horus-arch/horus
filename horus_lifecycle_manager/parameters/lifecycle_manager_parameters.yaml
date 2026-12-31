@@ -1,0 +1,35 @@
+lifecycle_manager:
+  node_names:
+    type: string_array
+    default_value: []
+    description: "Full names of the lifecycle nodes, e.g. /human/emg, in the order in which they are brought up.
+      They are brought down in the reverse order."
+    read_only: true
+    validation:
+      unique<>: []
+  autostart:
+    type: bool
+    default_value: true
+    description: "Bring the nodes up when the manager starts. False: wait for a request."
+    read_only: true
+  service_timeout:
+    type: double
+    default_value: 5.0
+    description: "Longest wait for a node to answer [s]. It is also the time that the nodes of one command have,
+      together, to appear."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  transition_timeout:
+    type: double
+    default_value: 60.0
+    description: "Longest time that a node may take for one step, such as connecting to its sensor [s]. The nodes after
+      it wait. One that connects longer needs more; the driver itself should give up earlier, with the reason."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  attempt_respawn_reconnection:
+    type: bool
+    default_value: true
+    description: "Bring a node up again when it died and was started again, or when it appears late."
+    read_only: true

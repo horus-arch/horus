@@ -1,0 +1,20 @@
+suit_sensor:
+  joint_states:
+    type: string
+    default_value: "/devices/exo/joint_states"
+    description: "Topic with the joints of the robot, which the person follows."
+    read_only: true
+    validation:
+      not_empty<>: []
+  rate:
+    type: double
+    default_value: 100.0
+    description: "Messages per second [Hz]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  present:
+    type: bool
+    default_value: true
+    description: "False: the sensor is not there. The node cannot be configured, and an active one loses its
+      sensor. To try both."

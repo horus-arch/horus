@@ -1,0 +1,13 @@
+# How the simulated motors follow a position: torque = p * error + d * change of the error. It stands for the control
+# loop that a real device has in its firmware, and is simpler: each new reference (100 Hz) is a step, and the d part
+# answers it with a short kick of torque. [Nm/rad, Nm s/rad, Nm]
+/**:
+  ros__parameters:
+    pid_gains:
+      position:
+        right_hip_sagittal: {p: 1500.0, i: 0.0, d: 60.0, u_clamp_max: 100.0, u_clamp_min: -100.0, i_clamp_max: 0.0, i_clamp_min: 0.0}
+        right_knee_sagittal: {p: 1000.0, i: 0.0, d: 30.0, u_clamp_max: 100.0, u_clamp_min: -100.0, i_clamp_max: 0.0, i_clamp_min: 0.0}
+        right_ankle_sagittal: {p: 300.0, i: 0.0, d: 6.0, u_clamp_max: 60.0, u_clamp_min: -60.0, i_clamp_max: 0.0, i_clamp_min: 0.0}
+        left_hip_sagittal: {p: 1500.0, i: 0.0, d: 60.0, u_clamp_max: 100.0, u_clamp_min: -100.0, i_clamp_max: 0.0, i_clamp_min: 0.0}
+        left_knee_sagittal: {p: 1000.0, i: 0.0, d: 30.0, u_clamp_max: 100.0, u_clamp_min: -100.0, i_clamp_max: 0.0, i_clamp_min: 0.0}
+        left_ankle_sagittal: {p: 300.0, i: 0.0, d: 6.0, u_clamp_max: 60.0, u_clamp_min: -60.0, i_clamp_max: 0.0, i_clamp_min: 0.0}

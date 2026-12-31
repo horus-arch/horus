@@ -1,0 +1,49 @@
+# clang-tidy (.clang-tidy). It is slow on ROS code, so: only in a pull request, and only for the lines
+# that it changes. All of HORUS, by hand: make tidy
+name: clang-tidy
+
+on:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clang-tidy:
+    runs-on: ubuntu-24.04  # Noble = ROS 2 Jazzy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src/${{ github.event.repository.name }}
+          fetch-depth: 0  # the changed lines are found with the history
+
+      - uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: jazzy
+
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: ${{ github.workflow }}-jazzy
+
+      - name: Install the dependencies
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          sudo apt-get install -y python3-vcstool clang-tidy
+          vcs import --input "src/${{ github.event.repository.name }}/horus.repos" src
+          rosdep update
+          rosdep install --from-paths src --ignore-src -y --rosdistro jazzy
+
+      # The build writes compile_commands.json and the headers of the messages, which clang-tidy reads.
+      - name: colcon build
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --cmake-args -DBUILD_TESTING=OFF -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: clang-tidy, the changed lines
+        shell: bash  # a git diff that fails must fail the job too (pipefail)
+        working-directory: src/${{ github.event.repository.name }}
+        run: |
+          git diff -U0 "origin/${{ github.base_ref }}...HEAD" |
+            clang-tidy-diff-18.py -p1 -path "$GITHUB_WORKSPACE/build" \
+              -regex '(?!.*test/).*\.(cpp|hpp)' -j "$(nproc)" -quiet

@@ -1,0 +1,7 @@
+# Select the subject of the next trials. Refused while a trial is recorded or a device may move.
+
+string subject              # its name: letters, digits, "_" and "-". Empty: no subject
+bool create                 # make the subject when it does not exist yet; otherwise an unknown one is refused
+---
+bool success                # it was done
+string message              # why it was refused, empty if it was not

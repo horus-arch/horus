@@ -1,0 +1,87 @@
+# The tests, on ROS 2 Jazzy. `colcon test` runs the unit and integration tests and, through
+# ament_lint_auto + horus_lint_common, the checks of the comments, CMake and XML.
+#
+# Also a REUSABLE workflow, so a device repo (`<device>_ros2`) gets the same CI with a few lines:
+#
+#   jobs:
+#     ci:
+#       uses: <org>/horus/.github/workflows/test.yaml@main
+#       with:
+#         repos-file: <device>.repos   # lists horus, human_msgs, ... (pinned)
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      repos-file:
+        description: "vcstool file (in the calling repo) with the source dependencies"
+        type: string
+        default: horus.repos
+      ros-distro:
+        type: string
+        default: jazzy
+
+concurrency:
+  # own suffix: a calling workflow must not share (and deadlock on) this group
+  group: ${{ github.workflow }}-${{ github.ref }}-test
+  cancel-in-progress: true
+
+env:
+  ROS_DISTRO: ${{ inputs.ros-distro || 'jazzy' }}
+  REPOS_FILE: ${{ inputs.repos-file || 'horus.repos' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04  # Noble = ROS 2 Jazzy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src/${{ github.event.repository.name }}
+
+      - uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: ${{ env.ROS_DISTRO }}
+
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: ${{ github.workflow }}-${{ env.ROS_DISTRO }}
+
+      # Source dependencies that are not released (human_msgs, ...), if the repo lists any. A failed
+      # import fails the job: a missing dependency must not show up later as a confusing build error.
+      - name: Import source dependencies
+        run: |
+          repos="src/${{ github.event.repository.name }}/${REPOS_FILE}"
+          if [ -f "$repos" ]; then
+            sudo apt-get install -y python3-vcstool
+            vcs import --input "$repos" src
+          else
+            echo "no $repos: no source dependencies"
+          fi
+
+      - name: rosdep
+        run: |
+          source /opt/ros/${ROS_DISTRO}/setup.bash
+          rosdep update
+          rosdep install --from-paths src --ignore-src -y --rosdistro ${ROS_DISTRO}
+
+      - name: colcon build
+        run: |
+          source /opt/ros/${ROS_DISTRO}/setup.bash
+          colcon build --event-handlers console_cohesion+ \
+            --cmake-args -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: colcon test
+        run: |
+          source install/setup.bash   # the tests start nodes of the packages that were just built
+          colcon test --event-handlers console_cohesion+
+          colcon test-result --verbose   # lists what failed, and fails then
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: build/*/test_results/**/*.xml

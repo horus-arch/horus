@@ -1,0 +1,6 @@
+<library path="horus_calibrations">
+  <class name="horus_calibration_core/Typed" type="horus_calibration_core::Typed"
+         base_class_type="horus_calibration_core::ScalarCalibration">
+    <description>Values that the operator types for each unit, such as a threshold found by hand.</description>
+  </class>
+</library>

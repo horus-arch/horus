@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>horus_launcher</name>
+  <version>0.0.1</version>
+  <description>Starts and stops a whole setup of HORUS on request, so that the operator chooses it from the page.</description>
+  <maintainer email="diogo.roseira.sil@gmail.com">DRSCODEX</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+  <buildtool_depend>horus_common</buildtool_depend>
+
+  <build_depend>generate_parameter_library</build_depend>
+
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>generate_parameter_library_py</exec_depend>
+  <exec_depend>horus_device_calibration</exec_depend>
+  <exec_depend>horus_estimators</exec_depend>
+  <exec_depend>horus_generator_server</exec_depend>
+  <exec_depend>horus_human</exec_depend>
+  <exec_depend>horus_human_description</exec_depend>
+  <exec_depend>horus_lifecycle_manager</exec_depend>
+  <exec_depend>horus_msgs</exec_depend>
+  <exec_depend>horus_session</exec_depend>
+  <exec_depend>horus_supervisor</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>rmw_cyclonedds_cpp</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>xacro</exec_depend>
+
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>ament_cmake_ros</test_depend>
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>horus_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

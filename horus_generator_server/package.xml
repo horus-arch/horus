@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>horus_generator_server</name>
+  <version>0.0.1</version>
+  <description>Runs the behaviors of a device: one generator at a time, at a fixed rate.</description>
+  <maintainer email="diogo.roseira.sil@gmail.com">DRSCODEX</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>horus_common</buildtool_depend>
+
+  <depend>control_msgs</depend>
+  <depend>controller_manager_msgs</depend>
+  <depend>diagnostic_msgs</depend>
+  <depend>generate_parameter_library</depend>
+  <depend>horus_common</depend>
+  <depend>horus_generator_core</depend>
+  <depend>horus_msgs</depend>
+  <depend>lifecycle_msgs</depend>
+  <depend>pluginlib</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_action</depend>
+  <depend>rclcpp_components</depend>
+  <depend>rclcpp_lifecycle</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>trajectory_msgs</depend>
+
+  <exec_depend>horus_generators</exec_depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>ament_cmake_ros</test_depend>
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>controller_manager</test_depend>
+  <test_depend>forward_command_controller</test_depend>
+  <test_depend>horus_control</test_depend>
+  <test_depend>horus_lint_common</test_depend>
+  <test_depend>horus_sim</test_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <test_depend>launch_testing_ros</test_depend>
+  <test_depend>pid_controller</test_depend>
+  <test_depend>robot_state_publisher</test_depend>
+  <test_depend>std_msgs</test_depend>
+  <test_depend>xacro</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,27 @@
+# Lint, the Autoware setup: pre-commit checks format, style and simple bugs (clang-format, ruff, cppcheck,
+# file checks). The comments, CMake and XML are checked in test.yaml through horus_lint_common.
+name: Lint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Pinned so CI formats exactly like a developer machine (clang-format 18 = Ubuntu 24.04).
+      - name: Install the format tools
+        run: |
+          pip install clang-format==18.1.8 ruff==0.8.6
+          sudo apt-get update && sudo apt-get install -y cppcheck
+      - uses: pre-commit/action@v3.0.1

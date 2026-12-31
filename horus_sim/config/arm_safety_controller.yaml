@@ -1,0 +1,10 @@
+# The safety controller of the arm. See safety_controller.yaml for what the settings mean.
+/**/safety_controller:
+  ros__parameters:
+    type: horus_control/SafetyController
+    commands: [right_elbow_sagittal/position, right_biceps_brachii/pulse_width, right_biceps_brachii/current]
+    right_elbow_sagittal/position: {on_stop: keep}
+    # Commands that are not a joint: a stimulation channel. Their range is here, because the description of the
+    # device has none for them, and a stop ends the stimulation.
+    right_biceps_brachii/pulse_width: {min: 0.0, max: 0.0003, on_stop: 0.0}    # [s]
+    right_biceps_brachii/current: {min: 0.0, max: 0.06, on_stop: 0.0}          # [A]

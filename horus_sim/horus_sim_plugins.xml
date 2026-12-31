@@ -1,0 +1,6 @@
+<library path="horus_sim_loopback">
+  <class name="horus_sim/LoopbackSystem" type="horus_sim::LoopbackSystem"
+    base_class_type="hardware_interface::SystemInterface">
+    <description>The mock of ros2_control, which can fail as a real device does.</description>
+  </class>
+</library>

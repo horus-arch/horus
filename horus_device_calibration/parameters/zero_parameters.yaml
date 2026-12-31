@@ -1,0 +1,8 @@
+zero:
+  tolerance:
+    type: double
+    default_value: 0.5
+    description: "Most that the value may change while it is collected, in its own unit. More means that it was not at rest, and the calibration fails."
+    read_only: true
+    validation:
+      gt<>: [0.0]

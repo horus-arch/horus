@@ -1,0 +1,29 @@
+# HORUS Python lint + format, shared by core and every device repo (horus_lint_common/config/ruff.toml).
+# ruff stands in for Autoware's black + isort + flake8 (one tool, same rules).
+line-length = 99
+target-version = "py312"
+
+[format]
+quote-style = "single"
+
+[lint]
+select = ["E", "F", "W", "I", "Q", "B", "D"]  # pycodestyle, pyflakes, isort, quotes, bugbear, docstrings
+
+[lint.flake8-quotes]
+inline-quotes = "single"
+multiline-quotes = "double"
+docstring-quotes = "double"
+
+[lint.isort]
+force-sort-within-sections = true
+case-sensitive = false
+
+# Docstrings are mandatory (the code is documented from them): module, class, public function and
+# method. The pep257 convention accepts the summary on the first line or on the line after `"""`.
+[lint.pydocstyle]
+convention = "pep257"
+
+[lint.per-file-ignores]
+"**/test/**" = ["D"]        # test names say what they check
+"setup.py" = ["D"]
+"**/__init__.py" = ["D104"]  # an empty package marker needs no docstring

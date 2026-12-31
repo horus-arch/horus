@@ -1,0 +1,8 @@
+emg_mvc:
+  minimum:
+    type: double
+    default_value: 1.0e-5
+    description: "Smallest highest value that counts as a contraction [V]. Below it the calibration fails."
+    read_only: true
+    validation:
+      gt<>: [0.0]

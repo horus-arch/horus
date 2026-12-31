@@ -1,0 +1,31 @@
+# Doxygen configuration of the HORUS C++ API.
+#
+#     doxygen                         # -> doxygen/html/index.html (git-ignored)
+#
+# Only the settings that differ from Doxygen's defaults. The horus_docs site runs this file with its
+# own OUTPUT_DIRECTORY and publishes the result at /api/. The documentation check of colcon test
+# (horus_doxygen, in horus_lint_common) is separate and stricter.
+
+PROJECT_NAME           = HORUS
+PROJECT_BRIEF          = "Human Oriented Robotic Unified System"
+OUTPUT_DIRECTORY       = doxygen
+
+# The public C++ API: every header. Everything is extracted: colcon test
+# already requires every declaration to be documented.
+INPUT                  = .
+FILE_PATTERNS          = *.hpp *.h
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */build/* */install/* */log/* */test/* */.git/*
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+
+# HTML only, dark like the documentation site, with the tag file horus_docs uses to link class names.
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+HTML_COLORSTYLE        = DARK
+GENERATE_TREEVIEW      = YES
+SEARCHENGINE           = YES
+GENERATE_TAGFILE       = doxygen/horus.tag
+
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO

@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""
+Check that C/C++ code carries the Doxygen comments HORUS requires.
+
+    horus_doxygen [--xunit-file FILE] PATH [PATH ...]
+
+Runs Doxygen on the given folders with every "undocumented" warning turned on and fails on any
+warning: a class, function, member or constant without a comment, a function whose parameters or
+return value are not all documented (`@param`, `@return`), or a comment Doxygen cannot parse.
+Private members count. It also requires an `@file` header in every file, since Doxygen silently
+skips the free functions of a file that has none. Doxygen writes HTML into a temp folder that is
+thrown away: it reports some warnings only while writing output, and Doxygen 1.9.8 misreports
+@param when XML is the only output. Exits 1 when there is at least one problem.
+"""
+
+import argparse
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+from xml.sax.saxutils import escape
+
+EXTENSIONS = ('.h', '.hpp', '.c', '.cpp')
+
+DOXYFILE = """
+INPUT                  = {inputs}
+RECURSIVE              = YES
+FILE_PATTERNS          = *.h *.hpp *.c *.cpp
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+EXTRACT_LOCAL_CLASSES  = YES
+EXTRACT_ANON_NSPACES   = YES
+HIDE_UNDOC_MEMBERS     = NO
+HIDE_UNDOC_CLASSES     = NO
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_IF_INCOMPLETE_DOC = YES
+WARN_NO_PARAMDOC       = YES
+WARN_FORMAT            = "$file:$line: $text"
+WARN_LOGFILE           = {log}
+QUIET                  = YES
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_XML           = NO
+OUTPUT_DIRECTORY       = {out}
+"""
+
+
+def source_files(paths):
+    """
+    List the C/C++ files under the given paths.
+
+    @param paths  folders or files to search.
+    @return the sorted file paths.
+    """
+    files = []
+    for p in map(pathlib.Path, paths):
+        if p.is_file() and p.suffix in EXTENSIONS:
+            files.append(p)
+        elif p.is_dir():
+            files += [f for f in p.rglob('*') if f.suffix in EXTENSIONS]
+    return sorted(files)
+
+
+def missing_file_headers(files):
+    """
+    Find the files without an `@file` comment.
+
+    @param files  the C/C++ files to check.
+    @return one problem line per file without a header.
+    """
+    return [
+        f'{f}:1: file has no @file header comment'
+        for f in files
+        if '@file' not in f.read_text(errors='replace')
+    ]
+
+
+def doxygen_warnings(paths):
+    """
+    Run Doxygen on the paths and collect its warnings.
+
+    @param paths  folders or files to document.
+    @return the warning lines, one problem per line.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        log = os.path.join(tmp, 'warnings.log')
+        cfg = DOXYFILE.format(inputs=' '.join(f'"{p}"' for p in paths), log=log, out=tmp)
+        subprocess.run(
+            ['doxygen', '-'], input=cfg, text=True, check=False, capture_output=True, cwd=tmp
+        )
+        if not os.path.exists(log):
+            return []
+        text = pathlib.Path(log).read_text(errors='replace')
+    return [line for line in text.splitlines() if ': warning:' in line or ': error:' in line]
+
+
+def write_xunit(path, problems, checked):
+    """
+    Write the result as a JUnit file, the format colcon test-result reads.
+
+    @param path      the file to write.
+    @param problems  the problem lines; empty when the check passed.
+    @param checked   how many files were checked.
+    """
+    failure = ''
+    if problems:
+        body = escape('\n'.join(problems))
+        failure = f'<failure message="{len(problems)} problems">{body}</failure>'
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<testsuite name="horus_doxygen" tests="1" failures="{int(bool(problems))}">\n'
+        f'  <testcase name="documentation" classname="horus_doxygen.{checked}_files">'
+        f'{failure}</testcase>\n'
+        '</testsuite>\n'
+    )
+    pathlib.Path(path).parent.mkdir(parents=True, exist_ok=True)
+    pathlib.Path(path).write_text(xml)
+
+
+def main(argv=None):
+    """
+    Run the check from the command line.
+
+    @param argv  the arguments; None reads sys.argv.
+    @return the exit code: 0 when everything is documented, 1 otherwise.
+    """
+    parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    parser.add_argument('paths', nargs='+', help='folders or files to check')
+    parser.add_argument('--xunit-file', help='write a JUnit result file')
+    args = parser.parse_args(argv)
+
+    # Absolute paths: Doxygen runs in a temp dir.
+    paths = [os.path.abspath(p) for p in args.paths if os.path.exists(p)]
+    files = source_files(paths)
+    problems = missing_file_headers(files) + doxygen_warnings(paths) if files else []
+    for line in problems:
+        print(line)
+    print(f'{len(files)} files checked, {len(problems)} documentation problems')
+    if args.xunit_file:
+        write_xunit(args.xunit_file, problems, len(files))
+    return 1 if problems else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

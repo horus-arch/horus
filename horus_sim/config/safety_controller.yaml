@@ -1,0 +1,24 @@
+# The safety controller of the simulated exoskeleton.
+#
+# `commands` is what it commands, each as <name>/<interface>. Each command has a line that says what it does after a
+# stop (`on_stop`), which has no default, and between the behaviors (`on_idle`, the same when it is not given): it
+# keeps its value (`keep`: of a position, the pose of the joint), or it gets a number, written without quotes. See
+# torque_control.yaml for joints in torque.
+# A joint in position, velocity or effort has its range from the description of the device. `min` and `max` on
+# its line make that range smaller. A command that is not a joint needs both: see arm_safety_controller.yaml.
+/**/safety_controller:
+  ros__parameters:
+    type: horus_control/SafetyController
+    commands:
+      - right_hip_sagittal/position
+      - right_knee_sagittal/position
+      - right_ankle_sagittal/position
+      - left_hip_sagittal/position
+      - left_knee_sagittal/position
+      - left_ankle_sagittal/position
+    right_hip_sagittal/position: {on_stop: keep}
+    right_knee_sagittal/position: {on_stop: keep}
+    right_ankle_sagittal/position: {on_stop: keep}
+    left_hip_sagittal/position: {on_stop: keep}
+    left_knee_sagittal/position: {on_stop: keep}
+    left_ankle_sagittal/position: {on_stop: keep}

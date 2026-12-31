@@ -1,0 +1,4 @@
+# codespell config for HORUS. The format config (clang-format, ruff) lives in horus_lint_common.
+[tool.codespell]
+skip = "*.pgm,*.stl,*.dae,*.png,*.jpg,*.ico,*.svg,./build/*,./install/*,./log/*,./.git/*"
+ignore-words-list = "ros,rosdep,anc,vas,pase,mot"

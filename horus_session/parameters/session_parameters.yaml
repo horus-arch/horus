@@ -1,0 +1,43 @@
+session:
+  data_root:
+    type: string
+    default_value: "~/horus_data"
+    description: "Folder of the subjects."
+    read_only: true
+    validation:
+      not_empty<>: []
+  setup:
+    type: string
+    default_value: ""
+    description: "The setup file that runs; its folder is copied into each trial. Empty: nothing is copied."
+    read_only: true
+  devices:
+    type: string_array
+    default_value: [""]
+    description: "Names of the devices, e.g. exo for /devices/exo. An empty name does not count."
+    read_only: true
+  topics:
+    type: string_array
+    default_value: [""]
+    description: "The only topics that are recorded, as regular expressions. Only empty ones: all."
+    read_only: true
+  not_recorded:
+    type: string_array
+    default_value: ["/rosout", "/parameter_events", "/controller_manager/(introspection_data|statistics)/"]
+    description: "Regular expressions of topics that are always left out, also of those in `topics`."
+    read_only: true
+  record_after_stop:
+    type: double
+    default_value: 10.0
+    description: "A trial with an emergency stop that is not reset ends after this time [s]."
+    read_only: true
+    validation:
+      gt_eq<>: [0.0]
+  max_gap:
+    type: double
+    default_value: 0.05
+    description: "The trial says when a sensor or the joints of a device sent nothing for longer than this, and longer
+      than 10 times their period [s]. A sensor by radio may need more."
+    read_only: true
+    validation:
+      gt<>: [0.0]

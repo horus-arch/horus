@@ -1,0 +1,17 @@
+# How horus_human_description draws the body of a subject next to the exoskeleton: with the meshes of the person,
+# stretched from the person of the meshes to the subject. See body_look.py in horus_human_description.
+proportions: male
+anthropometrics:      # the person of the meshes [m]
+  height: 1.713
+  hip_height: 0.855
+  knee_height: 0.480
+  ankle_height: 0.065
+  hip_width: 0.273    # its hip joints are 0.180 apart
+  foot_length: 0.273
+meshes:               # of the left side and the middle; the trunk, the arms and the head are in one mesh
+  pelvis:
+    mesh: package://horus_sim/meshes/person_upper_body.stl
+    origin: [0.0, 0.0, -0.060]   # the mesh has its frame between the hip joints
+  upper_leg: package://horus_sim/meshes/person_upper_leg.stl
+  lower_leg: package://horus_sim/meshes/person_lower_leg.stl
+  foot: package://horus_sim/meshes/person_foot.stl

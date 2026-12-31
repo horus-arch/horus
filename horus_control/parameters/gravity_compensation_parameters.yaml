@@ -1,0 +1,33 @@
+gravity_compensation:
+  joints:
+    type: string_array
+    default_value: []
+    description: "The joints whose torque it commands, by name. It writes into safety_controller/<joint>/effort,
+      and takes an extra torque for each on <joint>/effort. The torque of a joint depends on the positions of every
+      joint that moves in the description, so it reads them all."
+    read_only: true
+    validation:
+      not_empty<>: []
+      unique<>: []
+  gravity:
+    type: double_array
+    default_value: [0.0, 0.0, -9.81]
+    description: "Gravity in the frame of the root link of the description [m/s^2]. It is fixed: the root link
+      must not tilt."
+    read_only: true
+    validation:
+      fixed_size<>: [3]
+  reference_timeout:
+    type: double
+    default_value: 0.1
+    description: "An extra torque from its topic counts for this long [s]: whoever gave it may have ended."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  gain:
+    type: double
+    default_value: 1.0
+    description: "The share of the weight that it carries: 1 all of it, 0.5 half."
+    read_only: true
+    validation:
+      bounds<>: [0.0, 1.0]

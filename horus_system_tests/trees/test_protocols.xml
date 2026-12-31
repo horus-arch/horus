@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<!-- Protocols of the tests, next to those of the demo. -->
+<root BTCPP_format="4">
+  <BehaviorTree ID="KeepWalking"><ExecuteBehavior behavior="walk"/></BehaviorTree>
+  <!-- a trigger as its first and as its last step: both must be in the recording (test_session.py) -->
+  <BehaviorTree ID="HomeBetweenTriggers">
+    <Sequence>
+      <SendTrigger/>
+      <ExecuteBehavior behavior="home"/>
+      <SendTrigger/>
+    </Sequence>
+  </BehaviorTree>
+  <BehaviorTree ID="Sit"><ExecuteBehavior behavior="sit"/></BehaviorTree>
+  <!-- sits, and fails: it is not at home then -->
+  <BehaviorTree ID="SitAndFail">
+    <Sequence>
+      <ExecuteBehavior behavior="sit" duration="2"/>
+      <AtPose pose="right_knee_sagittal=0.1"/>
+    </Sequence>
+  </BehaviorTree>
+  <!-- the same, but this one has no recovery (system.py) -->
+  <BehaviorTree ID="SitFailAndHold"><SubTree ID="SitAndFail"/></BehaviorTree>
+  <!-- sits, waits without a behavior, and stands up again (test_torque.py) -->
+  <BehaviorTree ID="SitAndWait">
+    <Sequence>
+      <ExecuteBehavior behavior="sit"/>
+      <Sleep msec="3000"/>
+      <ExecuteBehavior behavior="home"/>
+    </Sequence>
+  </BehaviorTree>
+  <BehaviorTree ID="GoHome"><ExecuteBehavior behavior="home"/></BehaviorTree>
+  <!-- needs the MVC of every muscle (system.py) -->
+  <BehaviorTree ID="WalkCalibrated"><ExecuteBehavior behavior="walk"/></BehaviorTree>
+  <!-- collects the range of the knees while it walks, until the test says done (test_calibration.py) -->
+  <BehaviorTree ID="KneeRangeOfAWalk">
+    <Parallel success_count="1" failure_count="1">
+      <Calibrate node="/devices/exo/calibration" calibration="knee_range"/>
+      <Sequence>
+        <ExecuteBehavior behavior="home"/>
+        <ExecuteBehavior behavior="walk"/>
+      </Sequence>
+    </Parallel>
+  </BehaviorTree>
+  <!-- calibrates the MVC of the thigh as its first step (test_calibration.py) -->
+  <BehaviorTree ID="CalibrateThenWalk">
+    <Sequence>
+      <Calibrate node="/human/emg" calibration="mvc" unit="right_rectus_femoris"/>
+      <ExecuteBehavior behavior="walk"/>
+    </Sequence>
+  </BehaviorTree>
+</root>

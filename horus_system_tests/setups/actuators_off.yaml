@@ -1,0 +1,8 @@
+title: Simulated exoskeleton with its actuators off
+description: The same simulated device as it is without a word about power - the operator switches its actuators on.
+base: demo    # everything of demo.yaml, except what follows
+
+devices:
+  exo:
+    power_at_start: false
+    off_after_stop: 2.0    # [s]

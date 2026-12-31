@@ -1,0 +1,10 @@
+# The saved results of one calibration of one unit of a node, for the selected subject.
+
+string calibration          # name, from the settings of the node; empty when the node has only one
+string unit                 # one unit of the node, e.g. a muscle
+---
+string[] files              # relative to the data folder, the newest first
+string[] times              # when each was made
+string[] results            # what each holds, as text for people
+string in_use               # the one that the unit uses now, empty if it uses none of them
+string message              # why there is no list, empty if there is one

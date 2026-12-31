@@ -1,0 +1,70 @@
+/**/controller_manager:
+  ros__parameters:
+    update_rate: 500               # [Hz]
+    # Off: it switches the controller off, and the robot falls, when a joint is 0.01 rad beyond its limit.
+    # The safety controller applies the limits instead.
+    enforce_command_limits: false
+
+    # Without a real-time kernel the period of the control loop varies, and the stock thresholds (5 Hz for a
+    # warning, 10 Hz for an error) report that all the time. Nothing real moves here, so it is wide: a mean rate
+    # that is 5 % off is a warning and 10 % an error, and a spread of 50 % a warning. A real device sets its own.
+    diagnostics:
+      threshold:
+        controller_manager:
+          periodicity:
+            mean_error: {warn: 25.0, error: 50.0}             # [Hz]
+            standard_deviation: {warn: 250.0, error: 500.0}   # [Hz]
+        controllers:
+          periodicity:
+            mean_error: {warn: 25.0, error: 50.0}             # [Hz]
+            standard_deviation: {warn: 250.0, error: 500.0}   # [Hz]
+          execution_time:    # how long one controller takes: the spread, which is 100 and 200 by default
+            standard_deviation: {warn: 1000.0, error: 2000.0}   # [us]
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    position_controller:
+      type: forward_command_controller/ForwardCommandController
+    effort_controller:
+      type: forward_command_controller/ForwardCommandController
+    fault_injector:
+      type: forward_command_controller/ForwardCommandController
+    imu_broadcaster:
+      type: imu_sensor_broadcaster/IMUSensorBroadcaster
+
+/**/position_controller:
+  ros__parameters:
+    interface_name: position
+    joints:
+      - right_hip_sagittal
+      - right_knee_sagittal
+      - right_ankle_sagittal
+      - left_hip_sagittal
+      - left_knee_sagittal
+      - left_ankle_sagittal
+
+/**/effort_controller:
+  ros__parameters:
+    interface_name: effort
+    joints:
+      - right_hip_sagittal
+      - right_knee_sagittal
+      - right_ankle_sagittal
+      - left_hip_sagittal
+      - left_knee_sagittal
+      - left_ankle_sagittal
+
+# Makes the device fail: 1 is a fault of the device, 2 is a lost link, 11 and 12 the same but still there at the
+# first try to start again. It runs only with `faults:=true`, as in the test setup `faults`.
+/**/fault_injector:
+  ros__parameters:
+    interface_name: inject_fault
+    joints: [device]
+
+# The inertial sensor fixed in the pelvis of the device, as sensor_msgs/Imu in the frame of its link. With
+# hw:=loopback only: in MuJoCo there is no such sensor.
+/**/imu_broadcaster:
+  ros__parameters:
+    sensor_name: pelvis_imu
+    frame_id: exo_pelvis_imu
+    update_rate: 100    # [Hz]

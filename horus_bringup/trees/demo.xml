@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<!--
+  The protocols of the simulated exoskeleton. A protocol is a list of steps; copy this file to write your own.
+
+  ExecuteBehavior runs a behavior of the device. With `duration` [s] it ends one that repeats, such as walk.
+  Calibrate runs a calibration of a node, as the button of the screen Calibration does, but in the protocol.
+  AtPose checks that the joints are at a pose, each within a tolerance, and fails when one is not. It moves nothing.
+  SendTrigger, not used here, sends a trigger to systems that record by themselves, to those that the setup names in
+  `triggers`. Put it before and after the walk to line up their recordings with the trial.
+-->
+<root BTCPP_format="4">
+
+  <BehaviorTree ID="Home">
+    <ExecuteBehavior behavior="home"/>
+  </BehaviorTree>
+
+  <BehaviorTree ID="Walk">
+    <Sequence>
+      <ExecuteBehavior behavior="home"/>
+      <AtPose pose="right_knee_sagittal=0.1 left_knee_sagittal=0.1" tolerance="0.05"/>  <!-- it walks from home -->
+      <ExecuteBehavior behavior="walk" duration="10"/>
+      <ExecuteBehavior behavior="home"/>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- The protocol zeroes the load cell itself, at home and before it walks: nothing may push on the cuff then. -->
+  <BehaviorTree ID="ZeroAndWalk">
+    <Sequence>
+      <ExecuteBehavior behavior="home"/>
+      <Calibrate node="/devices/exo/calibration" calibration="load_zero"/>
+      <ExecuteBehavior behavior="walk" duration="10"/>
+      <ExecuteBehavior behavior="home"/>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- The range of the knees of the subject: the operator moves each knee by hand, on the screen Run, through all
+       that the subject takes, and presses Done. From then on the device keeps the knees within that range. -->
+  <BehaviorTree ID="KneeRange">
+    <Parallel success_count="1" failure_count="1">
+      <Calibrate node="/devices/exo/calibration" calibration="knee_range"/>
+      <ExecuteBehavior behavior="manual"/>
+    </Parallel>
+  </BehaviorTree>
+
+  <!-- Every joint by hand: the screen Run shows a slider for each, until the operator stops the protocol. -->
+  <BehaviorTree ID="Manual">
+    <ExecuteBehavior behavior="manual"/>
+  </BehaviorTree>
+
+  <!-- Runs by itself after a protocol that names it as its recovery failed (see the setup). If it fails too, the device
+       stops until a reset. -->
+  <BehaviorTree ID="Recovery">
+    <RetryUntilSuccessful num_attempts="2">
+      <ExecuteBehavior behavior="home"/>
+    </RetryUntilSuccessful>
+  </BehaviorTree>
+
+</root>

@@ -1,0 +1,46 @@
+insole_sensor:
+  left_load:
+    type: double
+    default_value: 350.0
+    description: "Load of the left foot [N]. It can be changed while the node runs."
+    validation:
+      gt_eq<>: [0.0]
+  right_load:
+    type: double
+    default_value: 350.0
+    description: "Load of the right foot [N]. It can be changed while the node runs."
+    validation:
+      gt_eq<>: [0.0]
+  forward:
+    type: double
+    default_value: 0.5
+    description: "Part of the load that is on the forefoot, 0 to 1; the rest is on the heel. It can be changed
+      while the node runs."
+    validation:
+      bounds<>: [0.0, 1.0]
+  contact_force:
+    type: double
+    default_value: 20.0
+    description: "A foot touches the ground from this force on [N]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  region_force:
+    type: double
+    default_value: 5.0
+    description: "The heel, the midfoot or the forefoot touches the ground from this force on [N]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  rate:
+    type: double
+    default_value: 100.0
+    description: "Messages per second of each insole [Hz]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  present:
+    type: bool
+    default_value: true
+    description: "False: the sensor is not there. The node cannot be configured, and an active one loses its
+      sensor. To try both."

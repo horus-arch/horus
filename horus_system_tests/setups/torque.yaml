@@ -1,0 +1,18 @@
+title: Simulated exoskeleton in torque, in MuJoCo
+description: The same device and protocols with every joint in torque - a PID, gravity compensation, and a walk that only helps.
+base: mujoco
+
+devices:
+  exo:
+    controllers: [config/controllers.yaml, config/torque_control.yaml]
+    load: [gravity_compensation, pid_controller]    # the generator server switches them on
+    behaviors: [config/behaviors.yaml, config/torque_behaviors.yaml]
+
+protocols:
+  files: [$(find-pkg-share horus_bringup)/trees/demo.xml, trees/torque.xml]
+  start:
+    - Home
+    - Walk: {recovery: Recovery}
+    - Assist: {recovery: Recovery}
+    - KneeRange
+    - Manual

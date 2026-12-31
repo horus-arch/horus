@@ -1,0 +1,8 @@
+#!/usr/bin/env python3
+"""Run the console tool of HORUS."""
+
+import sys
+
+from horus_commander.cli import main
+
+sys.exit(main())

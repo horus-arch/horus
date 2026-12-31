@@ -1,0 +1,17 @@
+fault_broadcaster:
+  interfaces:
+    type: string_array
+    default_value: []
+    description: "State interfaces that hold a fault number of the device, each as <name>/<interface>, e.g.
+      device/fault. 0 is no fault."
+    read_only: true
+    validation:
+      not_empty<>: []
+      unique<>: []
+  publish_rate:
+    type: double
+    default_value: 2.0
+    description: "How often the fault numbers are published on /diagnostics [Hz]."
+    read_only: true
+    validation:
+      gt<>: [0.0]

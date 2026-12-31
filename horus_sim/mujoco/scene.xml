@@ -1,0 +1,95 @@
+<mujoco model="exo">
+  <!--
+    The simulated exoskeleton with physics: the same joints and lengths as urdf/exo.urdf.xacro. The pelvis hangs in
+    the air and the bodies do not touch each other, so gravity and the motors are the only forces. The masses
+    are the ones of an exoskeleton leg and the leg of a person of about 70 kg together. They are also in
+    urdf/exo.urdf.xacro, and person.xml has the same legs in two parts: change all three.
+  -->
+  <compiler angle="radian" meshdir="../meshes"/>
+  <option timestep="0.002" integrator="implicitfast"/>
+
+  <default>
+    <joint type="hinge" limited="true" damping="1" armature="0.05"/>
+    <geom contype="0" conaffinity="0"/>
+    <default class="exo"><geom type="mesh" rgba="0.16 0.34 0.60 1"/></default>
+    <default class="person"><geom type="mesh" rgba="0.80 0.78 0.75 1"/></default>
+  </default>
+
+  <visual>
+    <global azimuth="130" elevation="-15"/>
+    <headlight ambient="0.4 0.4 0.4" diffuse="0.5 0.5 0.5"/>
+  </visual>
+  <statistic center="0 0 1" extent="1.6"/>
+
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.93 0.95 0.98" rgb2="0.75 0.80 0.87" width="64" height="64"/>
+    <mesh name="exo_pelvis" file="exo_pelvis.stl"/>
+    <mesh name="person_upper_body" file="person_upper_body.stl"/>
+    <mesh name="exo_upper_leg" file="exo_upper_leg.stl"/>
+    <mesh name="exo_upper_leg_right" file="exo_upper_leg.stl" scale="1 -1 1"/>
+    <mesh name="person_upper_leg" file="person_upper_leg.stl"/>
+    <mesh name="person_upper_leg_right" file="person_upper_leg.stl" scale="1 -1 1"/>
+    <mesh name="exo_lower_leg" file="exo_lower_leg.stl"/>
+    <mesh name="exo_lower_leg_right" file="exo_lower_leg.stl" scale="1 -1 1"/>
+    <mesh name="person_lower_leg" file="person_lower_leg.stl"/>
+    <mesh name="person_lower_leg_right" file="person_lower_leg.stl" scale="1 -1 1"/>
+    <mesh name="exo_foot" file="exo_foot.stl"/>
+    <mesh name="exo_foot_right" file="exo_foot.stl" scale="1 -1 1"/>
+    <mesh name="person_foot" file="person_foot.stl"/>
+    <mesh name="person_foot_right" file="person_foot.stl" scale="1 -1 1"/>
+  </asset>
+
+  <worldbody>
+    <light pos="1 1 3" dir="-0.3 -0.3 -1" directional="true" castshadow="false"/>
+    <geom type="plane" size="2 2 0.1" rgba="0.85 0.87 0.90 1"/>
+    <body name="pelvis" pos="0 0 1">
+      <geom class="exo" mesh="exo_pelvis"/>
+      <geom class="person" mesh="person_upper_body"/>
+      <body name="right_upper_leg" pos="0 -0.162 0">
+        <joint name="right_hip_sagittal" axis="0 -1 0" range="-0.35 1.75"/>
+        <inertial pos="0 0 -0.17" mass="9" diaginertia="0.13 0.13 0.03"/>
+        <geom class="exo" mesh="exo_upper_leg_right"/>
+        <geom class="person" mesh="person_upper_leg_right" pos="0 0.072 0"/>
+        <body name="right_lower_leg" pos="0 0.017 -0.375">
+          <joint name="right_knee_sagittal" axis="0 1 0" range="0 1.75"/>
+          <inertial pos="0 0 -0.19" mass="5" diaginertia="0.07 0.07 0.01"/>
+          <geom class="exo" mesh="exo_lower_leg_right"/>
+          <geom class="person" mesh="person_lower_leg_right" pos="0 0.055 0"/>
+          <body name="right_foot" pos="0 0.016 -0.415">
+            <joint name="right_ankle_sagittal" axis="0 -1 0" range="-0.5 0.35"/>
+            <inertial pos="0.05 0 -0.04" mass="1.8" diaginertia="0.003 0.009 0.009"/>
+            <geom class="exo" mesh="exo_foot_right"/>
+            <geom class="person" mesh="person_foot_right" pos="0 0.039 0"/>
+          </body>
+        </body>
+      </body>
+      <body name="left_upper_leg" pos="0 0.162 0">
+        <joint name="left_hip_sagittal" axis="0 -1 0" range="-0.35 1.75"/>
+        <inertial pos="0 0 -0.17" mass="9" diaginertia="0.13 0.13 0.03"/>
+        <geom class="exo" mesh="exo_upper_leg"/>
+        <geom class="person" mesh="person_upper_leg" pos="0 -0.072 0"/>
+        <body name="left_lower_leg" pos="0 -0.017 -0.375">
+          <joint name="left_knee_sagittal" axis="0 1 0" range="0 1.75"/>
+          <inertial pos="0 0 -0.19" mass="5" diaginertia="0.07 0.07 0.01"/>
+          <geom class="exo" mesh="exo_lower_leg"/>
+          <geom class="person" mesh="person_lower_leg" pos="0 -0.055 0"/>
+          <body name="left_foot" pos="0 -0.016 -0.415">
+            <joint name="left_ankle_sagittal" axis="0 -1 0" range="-0.5 0.35"/>
+            <inertial pos="0.05 0 -0.04" mass="1.8" diaginertia="0.003 0.009 0.009"/>
+            <geom class="exo" mesh="exo_foot"/>
+            <geom class="person" mesh="person_foot" pos="0 -0.039 0"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <motor name="right_hip_sagittal" joint="right_hip_sagittal" ctrlrange="-100 100"/>
+    <motor name="right_knee_sagittal" joint="right_knee_sagittal" ctrlrange="-100 100"/>
+    <motor name="right_ankle_sagittal" joint="right_ankle_sagittal" ctrlrange="-60 60"/>
+    <motor name="left_hip_sagittal" joint="left_hip_sagittal" ctrlrange="-100 100"/>
+    <motor name="left_knee_sagittal" joint="left_knee_sagittal" ctrlrange="-100 100"/>
+    <motor name="left_ankle_sagittal" joint="left_ankle_sagittal" ctrlrange="-60 60"/>
+  </actuator>
+</mujoco>

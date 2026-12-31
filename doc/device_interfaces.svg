@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 850" width="1000" height="850">
+<title>HORUS: nodes and interfaces of one device</title>
+<desc>The supervisor asks the generator server of a device for a behavior, and to switch the device off, on or on again. The generator server alone sends references and switches the hardware and the controllers. The supervisor says which devices may move, and hears the faults. Inside the controller manager, the safety controller writes the command interfaces of the driver, and broadcasters publish its state interfaces. The driver has no topics and no services.</desc>
+<rect x="0" y="0" width="1000" height="850" fill="#FFFFFF"/>
+<rect x="40" y="30" width="180" height="50" rx="6" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="130.0" y="51" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#085041">Operator</text>
+<text x="130.0" y="69" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#0F6E56">page, console, program</text>
+<rect x="300" y="30" width="400" height="50" rx="6" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="500.0" y="51" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#085041">Supervisor</text>
+<text x="500.0" y="69" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#0F6E56">mode, protocols, faults, reset</text>
+<path d="M220 55 L299 55" fill="none" stroke="#444444" stroke-width="1.5"/>
+<polygon points="287,49 287,61 299,55" fill="#444444"/>
+<rect x="40" y="130" width="920" height="550" rx="10" fill="none" stroke="#878787" stroke-dasharray="6 4"/>
+<text x="940" y="154" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#444444">/devices/&lt;device&gt;</text>
+<rect x="70" y="170" width="220" height="56" rx="6" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="180.0" y="194" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#085041">Generator server</text>
+<text x="180.0" y="212" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#0F6E56">behavior to reference</text>
+<path d="M320 80 L320 198 L291 198" fill="none" stroke="#444444" stroke-width="1.5"/>
+<polygon points="303,192 303,204 291,198" fill="#444444"/>
+<polygon points="314,93 326,93 320,81" fill="#444444"/>
+<text x="328" y="150" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#444444">behavior; off, on, reset</text>
+<text x="328" y="168" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#444444">what the device does</text>
+<path d="M470 80 L470 269" fill="none" stroke="#444444" stroke-width="1.5"/>
+<polygon points="464,257 476,257 470,269" fill="#444444"/>
+<text x="478" y="110" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#444444">which devices may move</text>
+<path d="M660 270 L660 81" fill="none" stroke="#444444" stroke-width="1.5"/>
+<polygon points="654,93 666,93 660,81" fill="#444444"/>
+<text x="668" y="110" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#444444">faults, on /diagnostics</text>
+<rect x="70" y="270" width="860" height="390" rx="10" fill="#FAFAFA" stroke="#5E5E5E" stroke-dasharray="6 4"/>
+<text x="210" y="296" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#2C2C2C">Controller manager (stock ros2_control)</text>
+<path d="M180 226 L180 317" fill="none" stroke="#444444" stroke-width="1.5"/>
+<polygon points="174,305 186,305 180,317" fill="#444444"/>
+<text x="172" y="252" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#444444">reference</text>
+<path d="M250 226 L250 269" fill="none" stroke="#444444" stroke-width="1.5"/>
+<polygon points="244,257 256,257 250,269" fill="#444444"/>
+<text x="258" y="252" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#444444">switches hardware and controllers</text>
+<rect x="90" y="318" width="190" height="60" rx="6" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="185.0" y="343" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#085041">Safety controller</text>
+<text x="185.0" y="362" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#0F6E56">the only one that commands</text>
+<rect x="300" y="318" width="190" height="60" rx="6" fill="#EFEFEF" stroke="#5E5E5E"/>
+<text x="395.0" y="343" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#2C2C2C">Joint state broadcaster</text>
+<text x="395.0" y="362" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#5E5E5E">joint_states</text>
+<rect x="510" y="318" width="190" height="60" rx="6" fill="#EFEFEF" stroke="#5E5E5E"/>
+<text x="605.0" y="343" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#2C2C2C">Sensor broadcasters</text>
+<text x="605.0" y="362" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#5E5E5E">IMU, force, battery, other</text>
+<rect x="720" y="318" width="190" height="60" rx="6" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="815.0" y="343" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#085041">Fault broadcaster</text>
+<text x="815.0" y="362" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#0F6E56">why the device failed</text>
+<rect x="90" y="430" width="820" height="200" rx="8" fill="#FAEEDA" stroke="#854F0B"/>
+<text x="106" y="614" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#633806">Hardware interface: the driver of the device. No topics, no services.</text>
+<rect x="100" y="444" width="185" height="140" rx="6" fill="#FFFFFF" stroke="#854F0B"/>
+<text x="192.5" y="468" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#633806">Command interfaces</text>
+<text x="192.5" y="492" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#854F0B">per joint, one or more of:</text>
+<text x="192.5" y="510" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#854F0B">position, velocity, effort</text>
+<text x="192.5" y="540" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#854F0B">optional:</text>
+<text x="192.5" y="558" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#854F0B">stiffness, damping</text>
+<rect x="305" y="444" width="185" height="140" rx="6" fill="#FFFFFF" stroke="#854F0B"/>
+<text x="397.5" y="468" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#633806">Joint states</text>
+<text x="397.5" y="492" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#854F0B">required:</text>
+<text x="397.5" y="510" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#854F0B">position</text>
+<text x="397.5" y="540" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#854F0B">optional:</text>
+<text x="397.5" y="558" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#854F0B">velocity, effort</text>
+<rect x="510" y="444" width="185" height="140" rx="6" fill="#FFFFFF" stroke="#854F0B"/>
+<text x="602.5" y="468" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#633806">Sensor states</text>
+<text x="602.5" y="492" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#854F0B">optional:</text>
+<text x="602.5" y="510" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#854F0B">IMU, force or torque,</text>
+<text x="602.5" y="528" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#854F0B">battery, temperature</text>
+<rect x="715" y="444" width="185" height="140" rx="6" fill="#FFFFFF" stroke="#854F0B"/>
+<text x="807.5" y="468" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#633806">Device state</text>
+<text x="807.5" y="492" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#854F0B">optional:</text>
+<text x="807.5" y="510" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#854F0B">fault (0 = none)</text>
+<path d="M190 378 L190 443" fill="none" stroke="#444444" stroke-width="1.5"/>
+<polygon points="184,431 196,431 190,443" fill="#444444"/>
+<path d="M397 444 L397 379" fill="none" stroke="#444444" stroke-width="1.5"/>
+<polygon points="391,391 403,391 397,379" fill="#444444"/>
+<path d="M603 444 L603 379" fill="none" stroke="#444444" stroke-width="1.5"/>
+<polygon points="597,391 609,391 603,379" fill="#444444"/>
+<path d="M810 444 L810 379" fill="none" stroke="#444444" stroke-width="1.5"/>
+<polygon points="804,391 816,391 810,379" fill="#444444"/>
+<rect x="300" y="720" width="400" height="50" rx="6" fill="#FAEEDA" stroke="#854F0B"/>
+<text x="500.0" y="741" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#633806">Device and firmware</text>
+<text x="500.0" y="759" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#854F0B">safe by itself when commands stop</text>
+<path d="M500 631 L500 719" fill="none" stroke="#444444" stroke-width="1.5"/>
+<polygon points="494,707 506,707 500,719" fill="#444444"/>
+<polygon points="494,643 506,643 500,631" fill="#444444"/>
+<rect x="40" y="800" width="22" height="16" rx="3" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="70" y="813" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#444444">HORUS</text>
+<rect x="150" y="800" width="22" height="16" rx="3" fill="#EFEFEF" stroke="#5E5E5E"/>
+<text x="180" y="813" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#444444">stock ros2_control</text>
+<rect x="330" y="800" width="22" height="16" rx="3" fill="#FAEEDA" stroke="#854F0B"/>
+<text x="360" y="813" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#444444">written for each device</text>
+</svg>

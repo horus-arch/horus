@@ -1,0 +1,131 @@
+supervisor_node:
+  devices:
+    type: string_array
+    default_value: []
+    description: "Names of the devices, e.g. exo for /devices/exo. Their safety
+      controllers and generator servers are critical. Empty: nothing can move, and a protocol only records."
+    read_only: true
+    validation:
+      unique<>: []
+  critical:
+    type: string_array
+    default_value: []
+    description: "Names of other sources of /diagnostics that the session needs, such as a sensor that a
+      generator uses. An error or silence of one of them is an emergency stop."
+    read_only: true
+    validation:
+      unique<>: []
+  source_timeout:
+    type: double
+    default_value: 2.0
+    description: "A source of /diagnostics that says nothing for this time is silent [s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  recovery_timeout:
+    type: double
+    default_value: 5.0
+    description: "In a reset, and when a device is switched, its generator server must answer within this time [s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  position_timeout:
+    type: double
+    default_value: 0.05
+    description: "For the step AtPose, a joint whose position is not a number counts as where it was for this time [s].
+      The safety controller has the same setting."
+    read_only: true
+    validation:
+      gt_eq<>: [0.0]
+  joint_states_timeout:
+    type: double
+    default_value: 0.5
+    description: "The step AtPose fails when the device sends no joint_states for this time [s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  trigger_timeout:
+    type: double
+    default_value: 4.0
+    description: "Longest wait of the step SendTrigger for a driver to say that it gave the pulse [s]."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  buttons:
+    type: string_array
+    default_value: []
+    description: "The emergency stops that must be there, by their `source`: nothing starts before each has spoken,
+      and one that is silent for source_timeout is a fault. Any other emergency stop works too, but nobody notices
+      when it is gone."
+    read_only: true
+    validation:
+      unique<>: []
+  heartbeat_timeout:
+    type: double
+    default_value: 2.0
+    description: "An operator, on the page or at the console, is lost after this time without a heartbeat [s]. While
+      a protocol runs, the one who started it counts. 0: no operator is needed."
+    read_only: true
+    validation:
+      gt_eq<>: [0.0]
+  tree_files:
+    type: string_array
+    default_value: []
+    description: "XML files with the trees."
+    read_only: true
+    validation:
+      not_empty<>: []
+  leaf_plugins:
+    type: string_array
+    default_value: []
+    description: "Libraries with more leaves for the trees, e.g. my_study_leaves."
+    read_only: true
+  triggers:
+    type: string_array
+    default_value: []
+    description: "Who gets the trigger that the step SendTrigger of a protocol sends: full names of services of drivers,
+      each a std_srvs/Trigger that gives one pulse, e.g. /sensors/imus/send_trigger."
+    read_only: true
+    validation:
+      unique<>: []
+  protocols:
+    type: string_array
+    default_value: []
+    description: "Trees that the operator can start."
+    read_only: true
+    validation:
+      not_empty<>: []
+      unique<>: []
+  __map_protocols:
+    needs:
+      type: string_array
+      default_value: []
+      description: "Calibrations that a protocol needs, each as <node>/<calibration>, such as /human/emg/mvc.
+        The operator starts it only when every unit of each has a result for the subject. Empty: it always
+        starts. A recovery never waits for a calibration."
+      read_only: true
+      validation:
+        unique<>: []
+    recovery:
+      type: string
+      default_value: ""
+      description: "Tree that runs by itself after this protocol failed, such as one that brings the devices home.
+        When it fails too, it is an emergency stop. Empty: the devices stay where they are, in standby."
+      read_only: true
+    record:
+      type: bool
+      default_value: true
+      description: "Whether the session records a trial while this protocol runs."
+      read_only: true
+  programs:
+    type: bool
+    default_value: true
+    description: "Whether a program, such as a Python script, may move devices without a protocol (COMMAND_PROGRAM). The
+      rules are those of a protocol: a heartbeat, the limits, every stop."
+    read_only: true
+  needs_recording:
+    type: bool
+    default_value: true
+    description: "Whether a trial, of a protocol or a program, starts only when the session is ready to record it. A
+      protocol with `record: false` never waits for it. A recorder that fails during a trial stops nothing."
+    read_only: true

@@ -1,0 +1,27 @@
+title: Simulated exoskeleton on a simulated person
+description: In MuJoCo, the simulated device moves a person through its straps, and the sensors on the person measure what the legs do. It needs the 3D models of the person.
+base: demo    # everything of demo.yaml, except what follows
+
+devices:
+  exo:
+    arguments: {hw: mujoco, scene: person}    # the legs of the person are bodies of their own (mujoco/person.xml)
+    simulation: mujoco_ros2_control    # it runs the controllers, and gives the time
+    controllers: [config/controllers.yaml, config/safety_controller.yaml, config/person_broadcaster.yaml]
+    start: [joint_state_broadcaster, safety_controller, inertial_sensor_broadcaster]
+
+# The inertial sensors are in the simulation, and there are no muscles and no floor: no EMG and no insoles.
+sensors: null
+human: [model, imus, joint_angles, body_pose]
+
+protocols:
+  start:
+    - Home
+    - Walk: {recovery: Recovery}
+    - ZeroAndWalk
+    - KneeRange
+    - Manual
+
+settings:
+  /human/imus:
+    sources: [/devices/exo/inertial_sensor_broadcaster/inertial]
+    pose: {common_heading: true}    # the sensors of the simulation have one heading, that of the world

@@ -1,0 +1,19 @@
+title: Simulated exoskeleton in MuJoCo
+description: The simulated device with gravity, in the window of MuJoCo. It needs the 3D models of the person.
+base: demo    # everything of demo.yaml, except what follows
+
+devices:
+  exo:
+    arguments: {hw: mujoco}
+    simulation: mujoco_ros2_control    # it runs the controllers, and gives the time
+    start: [joint_state_broadcaster, safety_controller]    # it has no inertial sensors, and no faults
+
+protocols:
+  start:    # it has no load cell to zero
+    - Home
+    - Walk: {recovery: Recovery}
+    - KneeRange
+    - Manual
+
+settings:
+  /human/imus: {sources: [/sensors/imus/inertial]}    # the device straps none on the person here

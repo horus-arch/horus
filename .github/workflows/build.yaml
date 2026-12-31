@@ -1,0 +1,41 @@
+# Builds HORUS on ROS 2 Jazzy as a user does, without the tests. They run in test.yaml.
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04  # Noble = ROS 2 Jazzy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src/${{ github.event.repository.name }}
+
+      - uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: jazzy
+
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: ${{ github.workflow }}-jazzy
+
+      - name: Install the dependencies
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          sudo apt-get install -y python3-vcstool
+          vcs import --input "src/${{ github.event.repository.name }}/horus.repos" src
+          rosdep update
+          rosdep install --from-paths src --ignore-src -y --rosdistro jazzy
+
+      - name: colcon build
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --event-handlers console_cohesion+ \
+            --cmake-args -DBUILD_TESTING=OFF -DCMAKE_CXX_COMPILER_LAUNCHER=ccache

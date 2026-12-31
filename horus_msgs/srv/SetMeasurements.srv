@@ -1,0 +1,9 @@
+# Write the body measurements of the selected subject into its file. The body is then made again from them.
+# Refused without a subject, while a trial is recorded or a device may move, and when the measurements cannot
+# be those of a body: the file is not changed.
+
+string proportions                         # table for what is not measured; empty keeps the one of the file
+human_msgs/Anthropometrics measurements    # 0 is not measured
+---
+bool success                               # it was done
+string message                             # why it was refused, empty if it was not

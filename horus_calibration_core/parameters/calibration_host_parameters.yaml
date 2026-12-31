@@ -1,0 +1,43 @@
+calibration_host:
+  calibrations:
+    type: string_array
+    default_value: []
+    description: "Names of the calibrations of the node. Their settings are <name>.*"
+    read_only: true
+    validation:
+      unique<>: []
+  __map_calibrations:
+    type:
+      type: string
+      default_value: ""
+      description: "Plugin that calculates it, e.g. horus_human/EmgMvc."
+      read_only: true
+    duration:
+      type: double
+      default_value: 3.0
+      description: "How long it collects data, when the goal does not say [s]."
+      read_only: true
+      validation:
+        gt<>: [0.0]
+    until_done:
+      type: bool
+      default_value: false
+      description: "It collects until the operator says that it is done (the service ~/finish), not for a time."
+      read_only: true
+    hint:
+      type: string
+      default_value: ""
+      description: "What the person or the operator must do while it collects, in a few words. The page of the operator shows it next to the button."
+      read_only: true
+  max_gap:
+    type: double
+    default_value: 0.5
+    description: "A calibration fails when a unit sends nothing for this time while it collects [s]. A sensor with fewer messages needs more."
+    read_only: true
+    validation:
+      gt<>: [0.0]
+  data_root:
+    type: string
+    default_value: "~/horus_data"
+    description: "Folder of the subjects, the same as the one of the session."
+    read_only: true

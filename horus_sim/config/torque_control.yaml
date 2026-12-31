@@ -1,0 +1,68 @@
+# The simulated exoskeleton with every joint in torque, for hw:=mujoco. Three controllers, one above the other:
+#
+#   a behavior -> pid_controller -> gravity_compensation -> safety_controller -> the joints
+#                 (a position)      (carries the weight)     (limits, stops)
+#
+# The generator server switches the first two on for the behaviors that need them (torque_behaviors.yaml). When one of
+# them fails, ros2_control switches all three off, and starts what its `fallback_controllers` names: the safety
+# controller, which stops the device.
+/**/safety_controller:
+  ros__parameters:
+    type: horus_control/SafetyController
+    commands:
+      - right_hip_sagittal/effort
+      - right_knee_sagittal/effort
+      - right_ankle_sagittal/effort
+      - left_hip_sagittal/effort
+      - left_knee_sagittal/effort
+      - left_ankle_sagittal/effort
+    # Between two behaviors and after a stop there is no torque at once, and the legs hang. While a behavior moves
+    # them, a torque changes by at most `rate` [Nm/s].
+    right_hip_sagittal/effort: {on_idle: 0.0, on_stop: 0.0, rate: 1000.0}
+    right_knee_sagittal/effort: {on_idle: 0.0, on_stop: 0.0, rate: 1000.0}
+    right_ankle_sagittal/effort: {on_idle: 0.0, on_stop: 0.0, rate: 500.0}
+    left_hip_sagittal/effort: {on_idle: 0.0, on_stop: 0.0, rate: 1000.0}
+    left_knee_sagittal/effort: {on_idle: 0.0, on_stop: 0.0, rate: 1000.0}
+    left_ankle_sagittal/effort: {on_idle: 0.0, on_stop: 0.0, rate: 500.0}
+
+# Carries the weight of the legs, and adds the torque that comes from above.
+/**/gravity_compensation:
+  ros__parameters:
+    type: horus_control/GravityCompensation
+    fallback_controllers: [safety_controller]
+    joints:
+      - right_hip_sagittal
+      - right_knee_sagittal
+      - right_ankle_sagittal
+      - left_hip_sagittal
+      - left_knee_sagittal
+      - left_ankle_sagittal
+
+# Brings each joint to the position of the behavior. The stock controller of ros2_controllers.
+/**/pid_controller:
+  ros__parameters:
+    type: pid_controller/PidController
+    fallback_controllers: [safety_controller]
+    dof_names:                        # where its torques go: into the gravity compensation
+      - gravity_compensation/right_hip_sagittal
+      - gravity_compensation/right_knee_sagittal
+      - gravity_compensation/right_ankle_sagittal
+      - gravity_compensation/left_hip_sagittal
+      - gravity_compensation/left_knee_sagittal
+      - gravity_compensation/left_ankle_sagittal
+    reference_and_state_dof_names:    # what a behavior gives, and what it reads
+      - right_hip_sagittal
+      - right_knee_sagittal
+      - right_ankle_sagittal
+      - left_hip_sagittal
+      - left_knee_sagittal
+      - left_ankle_sagittal
+    command_interface: effort
+    reference_and_state_interfaces: [position]
+    gains:
+      gravity_compensation/right_hip_sagittal: {p: 400.0, d: 30.0, antiwindup_strategy: none}
+      gravity_compensation/right_knee_sagittal: {p: 250.0, d: 15.0, antiwindup_strategy: none}
+      gravity_compensation/right_ankle_sagittal: {p: 60.0, d: 2.0, antiwindup_strategy: none}
+      gravity_compensation/left_hip_sagittal: {p: 400.0, d: 30.0, antiwindup_strategy: none}
+      gravity_compensation/left_knee_sagittal: {p: 250.0, d: 15.0, antiwindup_strategy: none}
+      gravity_compensation/left_ankle_sagittal: {p: 60.0, d: 2.0, antiwindup_strategy: none}

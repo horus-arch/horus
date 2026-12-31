@@ -1,0 +1,13 @@
+title: Simulated exoskeleton and a suit
+description: The simulated device, and a person in a suit that gives the joint angles itself, so HORUS calculates none.
+base: demo    # everything of demo.yaml, except what follows
+
+sensors:
+  suit:
+    package: horus_sim
+    executable: suit
+    config: config/suit.yaml
+    remap: {~/joint_states: /human/joint_states}    # where every node of HORUS looks for the angles of the person
+
+# Without `imus` and `joint_angles`: nothing to calibrate for the angles, and nothing to calculate.
+human: [model, emg, body_pose]

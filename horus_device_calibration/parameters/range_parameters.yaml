@@ -1,0 +1,8 @@
+range:
+  smallest:
+    type: double
+    default_value: 0.05
+    description: "The least that the value must move while it is collected, in its own unit. Less means that it did not move, and the calibration fails: a range that small would hold the joint still."
+    read_only: true
+    validation:
+      gt<>: [0.0]

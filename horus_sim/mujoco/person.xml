@@ -1,0 +1,190 @@
+<mujoco model="exo_on_a_person">
+  <!--
+    The simulated exoskeleton on a person, whose legs are bodies of their own: the device moves them only through its straps,
+    which give way. The joints, the lengths and the motors of the device are those of scene.xml, and so are the masses:
+    here each one is divided into the part of the device and the part of the person (70 kg, segments after Winter), so
+    urdf/exo.urdf.xacro is right for both scenes. The pelvis of the person is fixed in the one of the device, which
+    hangs in the air as in a harness: the feet touch nothing. The person is relaxed: no muscles, only what the joints of
+    a leg resist when somebody else moves them.
+  -->
+  <!-- eulerseq: roll, pitch and yaw about fixed axes, as in a URDF and in the model of the person -->
+  <compiler angle="radian" meshdir="../meshes" eulerseq="XYZ"/>
+  <option timestep="0.002" integrator="implicitfast"/>
+
+  <default>
+    <joint type="hinge" limited="true" damping="1" armature="0.05"/>
+    <geom contype="0" conaffinity="0"/>
+    <default class="exo"><geom type="mesh" rgba="0.16 0.34 0.60 1"/></default>
+    <default class="person">
+      <geom type="mesh" rgba="0.80 0.78 0.75 1"/>
+      <joint damping="1.5" armature="0"/>
+    </default>
+    <!-- a cuff of the device: the strap holds the leg of the person in it -->
+    <default class="cuff"><geom type="cylinder" size="0.07 0.02" rgba="0.95 0.55 0.15 0.6"/></default>
+    <!-- an inertial sensor on the person: its axes are those that /human/model says in demo.yaml of horus_bringup -->
+    <default class="imu"><site type="box" size="0.022 0.014 0.006" rgba="0.95 0.55 0.15 1"/></default>
+    <!-- how far a strap gives way, like a spring with a damper: about 3 mm at the shank for 25 N -->
+    <equality solref="0.05 1" solimp="0.5 0.5 0.01"/>
+  </default>
+
+  <visual>
+    <global azimuth="130" elevation="-15"/>
+    <headlight ambient="0.4 0.4 0.4" diffuse="0.5 0.5 0.5"/>
+  </visual>
+  <statistic center="0 0 1" extent="1.6"/>
+
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.93 0.95 0.98" rgb2="0.75 0.80 0.87" width="64" height="64"/>
+    <mesh name="exo_pelvis" file="exo_pelvis.stl"/>
+    <mesh name="person_upper_body" file="person_upper_body.stl"/>
+    <mesh name="exo_upper_leg" file="exo_upper_leg.stl"/>
+    <mesh name="exo_upper_leg_right" file="exo_upper_leg.stl" scale="1 -1 1"/>
+    <mesh name="person_upper_leg" file="person_upper_leg.stl"/>
+    <mesh name="person_upper_leg_right" file="person_upper_leg.stl" scale="1 -1 1"/>
+    <mesh name="exo_lower_leg" file="exo_lower_leg.stl"/>
+    <mesh name="exo_lower_leg_right" file="exo_lower_leg.stl" scale="1 -1 1"/>
+    <mesh name="person_lower_leg" file="person_lower_leg.stl"/>
+    <mesh name="person_lower_leg_right" file="person_lower_leg.stl" scale="1 -1 1"/>
+    <mesh name="exo_foot" file="exo_foot.stl"/>
+    <mesh name="exo_foot_right" file="exo_foot.stl" scale="1 -1 1"/>
+    <mesh name="person_foot" file="person_foot.stl"/>
+    <mesh name="person_foot_right" file="person_foot.stl" scale="1 -1 1"/>
+  </asset>
+
+  <worldbody>
+    <light pos="1 1 3" dir="-0.3 -0.3 -1" directional="true" castshadow="false"/>
+    <geom type="plane" size="2 2 0.1" rgba="0.85 0.87 0.90 1"/>
+    <body name="pelvis" pos="0 0 1">
+      <geom class="exo" mesh="exo_pelvis"/>
+      <geom class="person" mesh="person_upper_body"/>
+      <site class="imu" name="imus_pelvis" pos="-0.1 0 0.02" euler="0 -1.5708 0"/>
+
+      <!-- The device -->
+      <body name="right_upper_leg" pos="0 -0.162 0">
+        <joint name="right_hip_sagittal" axis="0 -1 0" range="-0.35 1.75"/>
+        <inertial pos="0 0 -0.198" mass="2" diaginertia="0.025 0.025 0.01"/>
+        <geom class="exo" mesh="exo_upper_leg_right"/>
+        <body name="right_lower_leg" pos="0 0.017 -0.375">
+          <joint name="right_knee_sagittal" axis="0 1 0" range="0 1.75"/>
+          <inertial pos="0 0 -0.209" mass="1.645" diaginertia="0.018 0.018 0.004"/>
+          <geom class="exo" mesh="exo_lower_leg_right"/>
+          <!-- The cuff hangs on the load cell, whose axis z points forward: what it reads is what the device does to
+               the shank. -->
+          <body name="right_shank_cuff" pos="0 0.055 -0.2">
+            <inertial pos="0 0 0" mass="0.1" diaginertia="0.0001 0.0001 0.0001"/>
+            <geom class="cuff"/>
+            <site name="right_shank_load_cell" euler="0 1.5708 0" size="0.005"/>
+          </body>
+          <body name="right_foot" pos="0 0.016 -0.415">
+            <joint name="right_ankle_sagittal" axis="0 -1 0" range="-0.5 0.35"/>
+            <inertial pos="0.05 0 -0.04" mass="0.785" diaginertia="0.0015 0.004 0.004"/>
+            <geom class="exo" mesh="exo_foot_right"/>
+          </body>
+        </body>
+      </body>
+      <body name="left_upper_leg" pos="0 0.162 0">
+        <joint name="left_hip_sagittal" axis="0 -1 0" range="-0.35 1.75"/>
+        <inertial pos="0 0 -0.198" mass="2" diaginertia="0.025 0.025 0.01"/>
+        <geom class="exo" mesh="exo_upper_leg"/>
+        <body name="left_lower_leg" pos="0 -0.017 -0.375">
+          <joint name="left_knee_sagittal" axis="0 1 0" range="0 1.75"/>
+          <inertial pos="0 0 -0.209" mass="1.645" diaginertia="0.018 0.018 0.004"/>
+          <geom class="exo" mesh="exo_lower_leg"/>
+          <body name="left_shank_cuff" pos="0 -0.055 -0.2">
+            <inertial pos="0 0 0" mass="0.1" diaginertia="0.0001 0.0001 0.0001"/>
+            <geom class="cuff"/>
+          </body>
+          <body name="left_foot" pos="0 -0.016 -0.415">
+            <joint name="left_ankle_sagittal" axis="0 -1 0" range="-0.5 0.35"/>
+            <inertial pos="0.05 0 -0.04" mass="0.785" diaginertia="0.0015 0.004 0.004"/>
+            <geom class="exo" mesh="exo_foot"/>
+          </body>
+        </body>
+      </body>
+
+      <!-- The legs of the person, with the same axes -->
+      <body name="person_right_upper_leg" pos="0 -0.09 0" childclass="person">
+        <joint name="person_right_hip_sagittal" axis="0 -1 0" range="-0.5 2.0"/>
+        <inertial pos="0 0 -0.162" mass="7" diaginertia="0.103 0.103 0.02"/>
+        <geom mesh="person_upper_leg_right"/>
+        <site class="imu" name="imus_right_upper_leg" pos="0 -0.08 -0.28" euler="1.5708 -1.5708 0"/>
+        <body name="person_right_lower_leg" pos="0 0 -0.375">
+          <joint name="person_right_knee_sagittal" axis="0 1 0" range="0 2.2"/>
+          <inertial pos="0 0 -0.18" mass="3.255" diaginertia="0.051 0.051 0.006"/>
+          <geom mesh="person_lower_leg_right"/>
+          <site class="imu" name="imus_right_lower_leg" pos="0.055 0 -0.1" euler="3.1416 -1.5708 0"/>
+          <body name="person_right_foot" pos="0 0 -0.415">
+            <joint name="person_right_ankle_sagittal" axis="0 -1 0" range="-0.7 0.5"/>
+            <inertial pos="0.05 0 -0.04" mass="1.015" diaginertia="0.0015 0.005 0.005"/>
+            <geom mesh="person_foot_right"/>
+            <site class="imu" name="imus_right_foot" pos="0.08 0 0"/>
+          </body>
+        </body>
+      </body>
+      <body name="person_left_upper_leg" pos="0 0.09 0" childclass="person">
+        <joint name="person_left_hip_sagittal" axis="0 -1 0" range="-0.5 2.0"/>
+        <inertial pos="0 0 -0.162" mass="7" diaginertia="0.103 0.103 0.02"/>
+        <geom mesh="person_upper_leg"/>
+        <site class="imu" name="imus_left_upper_leg" pos="0 0.08 -0.28" euler="-1.5708 -1.5708 0"/>
+        <body name="person_left_lower_leg" pos="0 0 -0.375">
+          <joint name="person_left_knee_sagittal" axis="0 1 0" range="0 2.2"/>
+          <inertial pos="0 0 -0.18" mass="3.255" diaginertia="0.051 0.051 0.006"/>
+          <geom mesh="person_lower_leg"/>
+          <site class="imu" name="imus_left_lower_leg" pos="0.055 0 -0.1" euler="3.1416 -1.5708 0"/>
+          <body name="person_left_foot" pos="0 0 -0.415">
+            <joint name="person_left_ankle_sagittal" axis="0 -1 0" range="-0.7 0.5"/>
+            <inertial pos="0.05 0 -0.04" mass="1.015" diaginertia="0.0015 0.005 0.005"/>
+            <geom mesh="person_foot"/>
+            <site class="imu" name="imus_left_foot" pos="0.08 0 0"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <!-- The straps: each one holds a point of the person at a point of the device. -->
+  <equality>
+    <connect name="right_thigh_strap" body1="right_upper_leg" body2="person_right_upper_leg" anchor="0 0.072 -0.25"/>
+    <connect name="right_shank_strap" body1="right_shank_cuff" body2="person_right_lower_leg" anchor="0 0 0"/>
+    <connect name="right_foot_strap" body1="right_foot" body2="person_right_foot" anchor="0.1 0.039 -0.03"/>
+    <connect name="left_thigh_strap" body1="left_upper_leg" body2="person_left_upper_leg" anchor="0 -0.072 -0.25"/>
+    <connect name="left_shank_strap" body1="left_shank_cuff" body2="person_left_lower_leg" anchor="0 0 0"/>
+    <connect name="left_foot_strap" body1="left_foot" body2="person_left_foot" anchor="0.1 -0.039 -0.03"/>
+  </equality>
+
+  <actuator>
+    <motor name="right_hip_sagittal" joint="right_hip_sagittal" ctrlrange="-100 100"/>
+    <motor name="right_knee_sagittal" joint="right_knee_sagittal" ctrlrange="-100 100"/>
+    <motor name="right_ankle_sagittal" joint="right_ankle_sagittal" ctrlrange="-60 60"/>
+    <motor name="left_hip_sagittal" joint="left_hip_sagittal" ctrlrange="-100 100"/>
+    <motor name="left_knee_sagittal" joint="left_knee_sagittal" ctrlrange="-100 100"/>
+    <motor name="left_ankle_sagittal" joint="left_ankle_sagittal" ctrlrange="-60 60"/>
+  </actuator>
+
+  <!-- The names are those that the driver looks for: <sensor>_force, <sensor>_quat and so on. -->
+  <sensor>
+    <force name="right_shank_load_cell_force" site="right_shank_load_cell"/>
+    <torque name="right_shank_load_cell_torque" site="right_shank_load_cell"/>
+    <framequat name="imus_pelvis_quat" objtype="site" objname="imus_pelvis"/>
+    <gyro name="imus_pelvis_gyro" site="imus_pelvis"/>
+    <accelerometer name="imus_pelvis_accel" site="imus_pelvis"/>
+    <framequat name="imus_right_upper_leg_quat" objtype="site" objname="imus_right_upper_leg"/>
+    <gyro name="imus_right_upper_leg_gyro" site="imus_right_upper_leg"/>
+    <accelerometer name="imus_right_upper_leg_accel" site="imus_right_upper_leg"/>
+    <framequat name="imus_right_lower_leg_quat" objtype="site" objname="imus_right_lower_leg"/>
+    <gyro name="imus_right_lower_leg_gyro" site="imus_right_lower_leg"/>
+    <accelerometer name="imus_right_lower_leg_accel" site="imus_right_lower_leg"/>
+    <framequat name="imus_right_foot_quat" objtype="site" objname="imus_right_foot"/>
+    <gyro name="imus_right_foot_gyro" site="imus_right_foot"/>
+    <accelerometer name="imus_right_foot_accel" site="imus_right_foot"/>
+    <framequat name="imus_left_upper_leg_quat" objtype="site" objname="imus_left_upper_leg"/>
+    <gyro name="imus_left_upper_leg_gyro" site="imus_left_upper_leg"/>
+    <accelerometer name="imus_left_upper_leg_accel" site="imus_left_upper_leg"/>
+    <framequat name="imus_left_lower_leg_quat" objtype="site" objname="imus_left_lower_leg"/>
+    <gyro name="imus_left_lower_leg_gyro" site="imus_left_lower_leg"/>
+    <accelerometer name="imus_left_lower_leg_accel" site="imus_left_lower_leg"/>
+    <framequat name="imus_left_foot_quat" objtype="site" objname="imus_left_foot"/>
+    <gyro name="imus_left_foot_gyro" site="imus_left_foot"/>
+    <accelerometer name="imus_left_foot_accel" site="imus_left_foot"/>
+  </sensor>
+</mujoco>

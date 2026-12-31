@@ -1,0 +1,41 @@
+human_model:
+  data_root:
+    type: string
+    default_value: "~/horus_data"
+    description: "Folder of the subjects, the same as the one of the session."
+    read_only: true
+    validation:
+      not_empty<>: []
+  scaling:
+    type: string
+    default_value: "horus_human_description.scaling:Proportional"
+    description: "The scaling method, as module:Class."
+    read_only: true
+  proportions:
+    type: string
+    default_value: "male"
+    description: "Table for a subject whose file does not name one, and for no subject."
+    read_only: true
+  prefix:
+    type: string
+    default_value: "human_"
+    description: "In front of the name of every link."
+    read_only: true
+  publisher:
+    type: string
+    default_value: "robot_state_publisher"
+    description: "The node that gets the description."
+    read_only: true
+    validation:
+      not_empty<>: []
+  look:
+    type: string
+    default_value: ""
+    description: "File of a look: the body is drawn with meshes. Empty: simple shapes."
+    read_only: true
+  sensors:
+    type: string_array
+    default_value: [""]
+    description: "Frames of the inertial sensors on the body, each with settings of its own (sensor_parameters.yaml).
+      An empty one does not count."
+    read_only: true

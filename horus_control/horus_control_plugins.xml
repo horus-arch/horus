@@ -1,0 +1,18 @@
+<library path="horus_control">
+  <class name="horus_control/SafetyController" type="horus_control::SafetyController"
+    base_class_type="controller_interface::ChainableControllerInterface">
+    <description>The last controller before the hardware: idle, following the reference, or stopped.</description>
+  </class>
+  <class name="horus_control/GravityCompensation" type="horus_control::GravityCompensation"
+    base_class_type="controller_interface::ChainableControllerInterface">
+    <description>Carries the weight of the device, through the safety controller.</description>
+  </class>
+  <class name="horus_control/FaultBroadcaster" type="horus_control::FaultBroadcaster"
+    base_class_type="controller_interface::ControllerInterface">
+    <description>Publishes the fault numbers of a device on /diagnostics.</description>
+  </class>
+  <class name="horus_control/InertialSensorBroadcaster" type="horus_control::InertialSensorBroadcaster"
+    base_class_type="controller_interface::ControllerInterface">
+    <description>Publishes the inertial sensors of a device that are on the person, as human_msgs.</description>
+  </class>
+</library>
